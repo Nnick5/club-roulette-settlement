@@ -1665,10 +1665,13 @@
           </button>
         </div>
 
-        <button id="btn-peek-nums" type="button" class="peek-btn" title="半透明显示筹码，方便看清底下号码">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-          透视号码
-        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-peek-nums" type="button" class="peek-btn" title="半透明显示筹码，方便看清底下号码">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            透视号码
+          </button>
+          <a href="./single-desk.html" class="peek-btn" style="text-decoration:none;" title="切换到单机多客下拉切换版">单机版</a>
+        </div>
       </div>
     </header>
 
@@ -1973,6 +1976,40 @@
         </div>
         <div id="waiter-slips-list" class="list-stack"></div>
       </div>
+
+      <!-- 4. 历史账单、数据备份与安全密码锁 -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <span class="panel-title" style="color:var(--gold-bright);">历史局次账单 · 备份与安全锁</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <button id="btn-export-csv" type="button" class="btn-sm emerald">导出 CSV</button>
+            <button id="btn-export-json" type="button" class="btn-sm sky">备份 JSON</button>
+            <button id="btn-import-json" type="button" class="btn-sm">恢复备份</button>
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            <button id="btn-change-pin" type="button" class="btn-sm">改密码</button>
+            <button id="btn-lock-waiter" type="button" class="btn-sm danger">锁定总控</button>
+          </div>
+        </div>
+        <div id="history-kpi-strip" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+          <div style="background:rgba(0,0,0,0.38);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:6px 8px;">
+            <div style="font-size:10px;color:var(--felt-muted);">已结统计</div>
+            <div id="hist-kpi-rounds" style="font-size:14px;font-weight:900;color:#fff;" class="tabular">0 局</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.38);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:6px 8px;">
+            <div style="font-size:10px;color:var(--felt-muted);">累计总收</div>
+            <div id="hist-kpi-in" style="font-size:14px;font-weight:900;color:var(--gold-bright);" class="tabular">RM0</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.38);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:6px 8px;">
+            <div style="font-size:10px;color:var(--felt-muted);">累计总派</div>
+            <div id="hist-kpi-out" style="font-size:14px;font-weight:900;color:#7dd3fc;" class="tabular">RM0</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.38);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:6px 8px;">
+            <div style="font-size:10px;color:var(--felt-muted);">场主净盈亏</div>
+            <div id="hist-kpi-net" style="font-size:14px;font-weight:900;color:var(--win-green);" class="tabular">RM0</div>
+          </div>
+        </div>
+        <div id="waiter-history-list" class="list-stack" style="max-height:220px;overflow-y:auto;"></div>
+      </div>
     </section>
   </div>
 
@@ -2081,6 +2118,41 @@
       <div style="font-size:11.5px;color:var(--felt-muted);line-height:1.55;">
         • <strong>零边 (Grand Series)</strong>：9粒 · <strong>五边 (Tiers)</strong>：6粒 · <strong>肚子边 (Orphelins)</strong>：5粒 · <strong>轮盘邻号</strong>：中心号±2共5粒。<br>
         • 服务员模式下，<strong>点击合并绿桌上的任意筹码</strong>即可查看由哪几位客人合压；开奖后中奖筹码自动金框高亮，点错号码可重新点选修正。
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：服务员总控 PIN 密码解锁 -->
+  <div id="pin-unlock-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head">
+        <h3 class="modal-title">服务员总控安全验证</h3>
+        <button type="button" class="modal-close" data-close="pin-unlock-modal">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--felt-muted);">请输入服务员 PIN 码以进入总控台（默认：<strong style="color:var(--gold-bright);">8888</strong>）</div>
+      <input id="pin-unlock-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="输入 4 位密码"
+        class="code-input" style="font-size:20px;font-weight:900;text-align:center;letter-spacing:0.4em;color:#fff;padding:10px;" />
+      <div id="pin-unlock-err" style="font-size:11.5px;color:var(--loss-red);min-height:16px;font-weight:700;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sm" data-close="pin-unlock-modal" style="flex:1;justify-content:center;padding:9px;">取消</button>
+        <button id="btn-confirm-pin-unlock" type="button" class="btn-sm emerald" style="flex:1;justify-content:center;padding:9px;">解锁进入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 7：修改服务员 PIN 码 -->
+  <div id="pin-change-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">设置服务员总控密码</h3>
+        <button type="button" class="modal-close" data-close="pin-change-modal">✕</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--felt-muted);">输入 4–6 位数字作为新密码；若留空保存，则关闭密码锁（免密切换）。</div>
+      <input id="pin-new-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="新密码（如 8888，留空=关闭密码锁）"
+        class="code-input" style="font-size:16px;font-weight:900;text-align:center;letter-spacing:0.25em;color:#fff;padding:9px;" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sm" data-close="pin-change-modal" style="flex:1;justify-content:center;padding:8px;">取消</button>
+        <button id="btn-save-pin" type="button" class="btn-sm emerald" style="flex:1;justify-content:center;padding:8px;">保存密码</button>
       </div>
     </div>
   </div>
@@ -2423,18 +2495,28 @@
         neighborFocus: 25,
 
         // Waiter Console State
+        waiterPin: '8888',
         waiterRound: 1,
         waiterLocked: false,
         lastWinNum: 11,
         waiterSlips: [],
         playerBalances: {},
-        waiterSettlement: null // { winNum, totalAllBet, totalAllWin, payouts, appliedPayoutMap }
+        waiterSettlement: null, // { winNum, totalAllBet, totalAllWin, payouts, appliedPayoutMap }
+        roundHistory: []        // [{ round, time, winNum, totalBet, totalWin, houseNet, payouts }]
       };
+
+      let waiterUnlocked = false;
 
       try {
         const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('club_roulette_qr_v1');
         if (saved) appState = { ...appState, ...JSON.parse(saved) };
       } catch (_) {}
+      if (!Array.isArray(appState.roundHistory)) appState.roundHistory = [];
+      if (typeof appState.waiterPin !== 'string') appState.waiterPin = '8888';
+      // Keep Waiter console protected across page reloads when PIN is enabled
+      if (appState.waiterPin && appState.mode === 'waiter') {
+        appState.mode = 'client';
+      }
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
@@ -2946,6 +3028,12 @@
         renderAll();
       }
 
+      function formatClockNow() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
       function revertCurrentSettlement() {
         const st = appState.waiterSettlement;
         if (!st || !st.appliedPayoutMap) return;
@@ -2954,6 +3042,7 @@
             appState.playerBalances[pName] = (appState.playerBalances[pName] || 0) - winCredits;
           }
         });
+        appState.roundHistory = (appState.roundHistory || []).filter(h => h.round !== appState.waiterRound);
         appState.waiterSettlement = null;
       }
 
@@ -2997,6 +3086,18 @@
         });
 
         appState.waiterSettlement = { winNum, totalAllBet, totalAllWin, payouts, appliedPayoutMap };
+        if (totalAllBet > 0) {
+          const rec = {
+            round: appState.waiterRound,
+            time: formatClockNow(),
+            winNum,
+            totalBet: totalAllBet,
+            totalWin: totalAllWin,
+            houseNet: totalAllBet - totalAllWin,
+            payouts
+          };
+          appState.roundHistory = [rec, ...(appState.roundHistory || []).filter(h => h.round !== appState.waiterRound)].slice(0, 200);
+        }
         showToast(`开奖 [${winNum}号]！全桌共派 RM${totalAllWin * RM_PER_CREDIT}`);
         saveState();
         renderAll();
@@ -3347,15 +3448,180 @@
             btn.addEventListener('click', () => removeWaiterSlip(btn.dataset.removeSlip));
           });
         }
+
+        // 4. Round History Ledger & Cumulative KPIs
+        const hist = appState.roundHistory || [];
+        const sumBet = hist.reduce((s, h) => s + (h.totalBet || 0), 0);
+        const sumWin = hist.reduce((s, h) => s + (h.totalWin || 0), 0);
+        const houseNetRM = (sumBet - sumWin) * RM_PER_CREDIT;
+        document.getElementById('hist-kpi-rounds').textContent = `${hist.length} 局`;
+        document.getElementById('hist-kpi-in').textContent = `RM${(sumBet * RM_PER_CREDIT).toLocaleString('en-US')}`;
+        document.getElementById('hist-kpi-out').textContent = `RM${(sumWin * RM_PER_CREDIT).toLocaleString('en-US')}`;
+        const netEl = document.getElementById('hist-kpi-net');
+        netEl.textContent = `${houseNetRM >= 0 ? '+RM' : '-RM'}${Math.abs(houseNetRM).toLocaleString('en-US')}`;
+        netEl.style.color = houseNetRM >= 0 ? 'var(--win-green)' : 'var(--loss-red)';
+
+        const histEl = document.getElementById('waiter-history-list');
+        if (hist.length === 0) {
+          histEl.innerHTML = '<div class="empty-hint">暂无已结算的历史局次；开奖后会自动记入账本并支持一键导出 CSV / JSON。</div>';
+        } else {
+          histEl.innerHTML = hist.map(h => {
+            const c = getNumColor(h.winNum);
+            const bg = c === 'green' ? '#0e825a' : c === 'red' ? '#cc1616' : '#181d24';
+            const hnRM = (h.totalBet - h.totalWin) * RM_PER_CREDIT;
+            return `
+              <div class="slip-row" style="padding:7px 9px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:26px;height:22px;border-radius:999px;background:${bg};border:1px solid rgba(255,255,255,0.3);display:inline-grid;place-items:center;font-weight:900;font-size:12px;color:#fff;">${h.winNum}</span>
+                  <div>
+                    <div style="font-weight:900;color:#fff;font-size:12px;">第 ${h.round} 局 <span style="font-weight:600;color:var(--felt-muted);font-size:10.5px;margin-left:4px;">${escHtml(h.time)}</span></div>
+                    <div style="font-size:10.5px;color:var(--felt-muted);" class="tabular">收 RM${h.totalBet * RM_PER_CREDIT} · 派 RM${h.totalWin * RM_PER_CREDIT} · ${(h.payouts || []).length} 位客户</div>
+                  </div>
+                </div>
+                <div style="font-weight:900;font-size:12px;color:${hnRM >= 0 ? 'var(--win-green)' : 'var(--loss-red)'};" class="tabular">
+                  场主 ${hnRM >= 0 ? '+RM' + hnRM : '-RM' + Math.abs(hnRM)}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function requestEnterWaiterMode() {
+        if (!appState.waiterPin || waiterUnlocked) {
+          appState.mode = 'waiter';
+          saveState();
+          renderAll();
+          clearPreview();
+          return;
+        }
+        const inp = document.getElementById('pin-unlock-input');
+        document.getElementById('pin-unlock-err').textContent = '';
+        inp.value = '';
+        document.getElementById('pin-unlock-modal').classList.remove('hidden');
+        setTimeout(() => inp.focus(), 50);
+      }
+
+      function verifyPinAndEnter() {
+        const val = document.getElementById('pin-unlock-input').value.trim();
+        if (val === appState.waiterPin) {
+          waiterUnlocked = true;
+          document.getElementById('pin-unlock-modal').classList.add('hidden');
+          appState.mode = 'waiter';
+          saveState();
+          renderAll();
+          clearPreview();
+          showToast('已通过安全验证，进入服务员总控台');
+        } else {
+          document.getElementById('pin-unlock-err').textContent = '密码错误，请重试（默认 8888）';
+          document.getElementById('pin-unlock-input').select();
+        }
       }
 
       /* =====================================================================
          9. EVENT BINDINGS & INIT
          ===================================================================== */
       function bindEvents() {
-        // Role switch
+        // Role switch (Waiter protected by PIN)
         document.getElementById('btn-mode-client').addEventListener('click', () => { appState.mode = 'client'; saveState(); renderAll(); clearPreview(); });
-        document.getElementById('btn-mode-waiter').addEventListener('click', () => { appState.mode = 'waiter'; saveState(); renderAll(); clearPreview(); });
+        document.getElementById('btn-mode-waiter').addEventListener('click', requestEnterWaiterMode);
+
+        // PIN Unlock & Change
+        document.getElementById('btn-confirm-pin-unlock').addEventListener('click', verifyPinAndEnter);
+        document.getElementById('pin-unlock-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') verifyPinAndEnter();
+        });
+        document.getElementById('btn-change-pin').addEventListener('click', () => {
+          document.getElementById('pin-new-input').value = '';
+          document.getElementById('pin-change-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-save-pin').addEventListener('click', () => {
+          const next = document.getElementById('pin-new-input').value.trim();
+          if (next !== '' && !/^\d{4,6}$/.test(next)) {
+            showToast('请输入 4–6 位纯数字密码，或留空关闭密码锁');
+            return;
+          }
+          appState.waiterPin = next;
+          waiterUnlocked = true;
+          saveState();
+          document.getElementById('pin-change-modal').classList.add('hidden');
+          showToast(next ? '服务员总控密码已更新' : '已关闭总控密码锁（免密模式）');
+        });
+        document.getElementById('btn-lock-waiter').addEventListener('click', () => {
+          waiterUnlocked = false;
+          appState.mode = 'client';
+          saveState();
+          renderAll();
+          clearPreview();
+          showToast(appState.waiterPin ? '已锁定服务员总控并切回玩家端' : '已切回玩家端（当前未设密码，可点“改密码”开启锁）');
+        });
+
+        // CSV Export & JSON Backup / Restore
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          const hist = appState.roundHistory || [];
+          if (hist.length === 0) return showToast('暂无已结算历史局次可导出');
+          const rows = [['局次', '时间', '开奖号码', '客户名', '本局押(粒)', '本局押(RM)', '应发派彩(粒)', '应发派彩(RM)', '客户净盈亏(RM)', '最新余额(RM)']];
+          hist.forEach(h => {
+            (h.payouts || []).forEach(p => {
+              rows.push([
+                h.round, h.time, h.winNum, p.playerName,
+                p.betCredits, p.betCredits * RM_PER_CREDIT,
+                p.winCredits, p.winCredits * RM_PER_CREDIT,
+                p.netCredits * RM_PER_CREDIT, p.balanceCredits * RM_PER_CREDIT
+              ]);
+            });
+          });
+          const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+          const stamp = new Date().toISOString().slice(0, 10);
+          triggerDownload(`roulette_qr_ledger_${stamp}.csv`, csv, 'text/csv;charset=utf-8;');
+          showToast(`已导出 ${hist.length} 局 CSV 账单报表`);
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const stamp = new Date().toISOString().slice(0, 10);
+          const payload = JSON.stringify({ exportedAt: formatClockNow(), edition: 'qr', state: appState }, null, 2);
+          triggerDownload(`roulette_qr_backup_${stamp}.json`, payload, 'application/json');
+          showToast('完整账本 JSON 备份已下载');
+        });
+
+        document.getElementById('btn-import-json').addEventListener('click', () => {
+          document.getElementById('input-import-json').click();
+        });
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              const incoming = parsed.state || parsed;
+              if (!incoming || typeof incoming !== 'object' || !('waiterRound' in incoming)) {
+                return showToast('备份文件格式不匹配（非扫码合单版备份）');
+              }
+              appState = { ...appState, ...incoming, mode: 'waiter' };
+              waiterUnlocked = true;
+              saveState();
+              renderAll();
+              showToast('已成功从 JSON 备份恢复全部账本与历史！');
+            } catch (_) {
+              showToast('备份文件解析失败，请确认文件完整');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
 
         // Theme switch
         document.querySelectorAll('[data-theme-set]').forEach(btn => {
