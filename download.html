@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>轮盘下注 &amp; 总控 · 安卓 APK 下载中心</title>
+  <style>
+    :root {
+      --bg: #041912;
+      --card: rgba(7, 36, 26, 0.92);
+      --border: rgba(244, 211, 101, 0.34);
+      --gold: #f4d365;
+      --green: #4ade80;
+      --text: #f3fbf7;
+      --muted: #b6d6c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #0d4532 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      padding: 20px 14px 40px;
+    }
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero {
+      text-align: center;
+      padding: 8px 6px 2px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      background: rgba(244, 211, 101, 0.14);
+      border: 1px solid rgba(244, 211, 101, 0.4);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    .sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card.waiter {
+      border-color: rgba(244, 211, 101, 0.6);
+      background: linear-gradient(180deg, rgba(46, 20, 10, 0.92), rgba(14, 28, 22, 0.96));
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 22px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .icon-player {
+      background: radial-gradient(circle at 35% 30%, #199c6f, #063d2b);
+      color: #fff;
+    }
+    .icon-waiter {
+      background: radial-gradient(circle at 35% 30%, #8a3418, #2b0f06);
+      color: var(--gold);
+    }
+    .card-title {
+      margin: 0 0 3px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .meta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .points {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: #e4f3ec;
+      line-height: 1.65;
+    }
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: center;
+      transition: transform 120ms ease, filter 140ms ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-player {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      border: 1.5px solid #86efac;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+    }
+    .btn-waiter {
+      background: linear-gradient(180deg, #fde047, #ca8a04);
+      color: #1c1302;
+      border: 1.5px solid #fef08a;
+      box-shadow: 0 8px 20px rgba(234, 179, 8, 0.32);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12.5px;
+      padding: 9px 12px;
+    }
+    .guide {
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .guide strong { color: var(--gold); }
+    .foot {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(182, 214, 199, 0.72);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge">v1.0.0 正式版 · 纯离线零费用 · 1 CREDIT = RM2</div>
+      <h1>俱乐部轮盘机台 · 双端 APK 下载</h1>
+      <p class="sub">客人与服务员分端安装，包名独立互不冲突，支持 Android 7.0 – Android 15 全机型离线运行。</p>
+    </header>
+
+    <!-- 客人端 APK -->
+    <section class="card">
+      <div class="card-head">
+        <div class="icon-box icon-player">筹</div>
+        <div>
+          <h2 class="card-title">客人下注端 ·《轮盘下注》APK</h2>
+          <div class="meta">包名 com.clubroulette.player · 238 KB · 零权限要求</div>
+        </div>
+      </div>
+      <ul class="points">
+        <li><strong>纯净客人界面</strong>：彻底移除全部服务员后台与总控入口。</li>
+        <li><strong>1:1 实体机手感</strong>：直注/分注/街注/角注/六线/零边/五边/肚子边/5邻号全支持。</li>
+        <li><strong>离线二维码 + 一键转发</strong>：点码生成离线二维码，支持直接调起微信 / WhatsApp 转发给服务员。</li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn-player" href="./downloads/ClubRoulette-Player-v1.0.apk" download="ClubRoulette-Player-v1.0.apk">
+          下载客人端 APK（ClubRoulette-Player-v1.0.apk）
+        </a>
+        <a class="btn btn-ghost" href="./player.html">
+          iPhone / 免安装客人：点此直接打开网页下注版
+        </a>
+      </div>
+    </section>
+
+    <!-- 服务员总控 APK -->
+    <section class="card waiter">
+      <div class="card-head">
+        <div class="icon-box icon-waiter">控</div>
+        <div>
+          <h2 class="card-title">服务员总控端 ·《轮盘总控》APK</h2>
+          <div class="meta">包名 com.clubroulette.waiter · 310 KB · 含离线扫码 &amp; 单机多客版</div>
+        </div>
+      </div>
+      <ul class="points">
+        <li><strong>4 位 PIN 密码锁保护</strong>：启动默认密码 <strong>8888</strong>，总控底部可改密或关闭密码锁。</li>
+        <li><strong>纯离线相机扫码合单</strong>：内置开源 <code>jsQR</code> 引擎（无需 Google 服务），另支持一键读取剪贴板粘贴合单。</li>
+        <li><strong>合并绿桌 &amp; 自动算账</strong>：点筹码查归属、点错开奖号自动回滚重算、一键分享派彩、CSV/JSON 导出至 <code>Downloads/ClubRoulette/</code>，顶部一键切换单机多客版。</li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn-waiter" href="./downloads/ClubRoulette-Waiter-v1.0.apk" download="ClubRoulette-Waiter-v1.0.apk">
+          下载服务员总控 APK（ClubRoulette-Waiter-v1.0.apk）
+        </a>
+        <a class="btn btn-ghost" href="./waiter.html">
+          浏览器打开服务员总控网页版
+        </a>
+      </div>
+    </section>
+
+    <section class="guide">
+      <strong>安卓安装提示：</strong><br />
+      1. 若通过微信/WhatsApp 打开本页，请点击右上角选择<strong>「在浏览器打开」</strong>（如 Chrome）再下载 APK。<br />
+      2. 下载完成后点击 APK 安装；若系统提示「未知来源应用」，勾选允许当前浏览器安装即可。<br />
+      3. 服务员总控首次打开请输入默认密码 <strong>8888</strong>；两款 App 也可同时装在一台手机上测试。
+    </section>
+
+    <div class="foot">
+      Club Roulette Settlement v1.0.0 · 100% 本地离线运算，绝不上传任何账本数据
+    </div>
+  </div>
+</body>
+</html>
