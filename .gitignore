@@ -1,0 +1,9 @@
+# Android build artifacts & signing secrets (never commit keystores!)
+*.jks
+*.keystore
+*.idsig
+android/*/build/
+android/*/assets/
+dist/
+node_modules/
+.DS_Store

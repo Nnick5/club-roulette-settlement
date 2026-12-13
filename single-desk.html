@@ -1575,7 +1575,7 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
             透视号码
           </button>
-          <a href="./index.html" class="peek-btn" style="text-decoration:none;" title="切换到多手机二维码/短码合单版">扫码版</a>
+          <a id="link-qr-mode" href="./index.html" class="peek-btn" style="text-decoration:none;" title="切换到多手机二维码/短码合单版">扫码版</a>
         </div>
       </div>
     </header>
@@ -1864,6 +1864,7 @@
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span id="settle-house-summary" style="font-size:11px;font-weight:800;color:var(--gold-bright);" class="tabular"></span>
             <button id="btn-copy-payout" type="button" class="btn-sm emerald">复制派彩总单</button>
+            <button id="btn-share-payout" type="button" class="btn-sm gold">分享派彩</button>
           </div>
         </div>
         <div id="waiter-payout-cards" class="list-stack"></div>
@@ -2680,6 +2681,11 @@
       }
 
       async function copyTextSafe(text, okMsg) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+          window.AndroidBridge.copyText(String(text));
+          showToast(okMsg);
+          return;
+        }
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
@@ -2696,6 +2702,17 @@
         try { document.execCommand('copy'); showToast(okMsg); }
         catch (_) { showToast('当前环境不支持自动复制'); }
         document.body.removeChild(ta);
+      }
+
+      async function shareTextSafe(text, fallbackOkMsg) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+          window.AndroidBridge.shareText(String(text));
+          return;
+        }
+        if (navigator.share) {
+          try { await navigator.share({ text }); return; } catch (_) {}
+        }
+        await copyTextSafe(text, fallbackOkMsg || '内容已复制，可直接粘贴发送！');
       }
 
       /* =====================================================================
@@ -3063,7 +3080,21 @@
         }
       }
 
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
       function triggerDownload(filename, content, mime) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+          const res = window.AndroidBridge.saveBase64File(filename, mime, utf8ToBase64(content));
+          if (typeof res === 'string' && res.startsWith('ok:')) {
+            showToast(`已保存到手机：${res.slice(3)}`);
+            return true;
+          }
+        }
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3073,7 +3104,17 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return false;
       }
+
+      window.__handleAndroidBack = () => {
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+        if (openModals.length > 0) {
+          openModals[openModals.length - 1].classList.add('hidden');
+          return 'handled';
+        }
+        return 'exit';
+      };
 
       function requestEnterWaiterMode() {
         if (!state.waiterPin || waiterUnlocked) {
@@ -3167,15 +3208,17 @@
           });
           const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
           const stamp = new Date().toISOString().slice(0, 10);
-          triggerDownload(`roulette_desk_ledger_${stamp}.csv`, csv, 'text/csv;charset=utf-8;');
-          showToast(`已导出 ${hist.length} 局 CSV 账单报表`);
+          if (!triggerDownload(`roulette_desk_ledger_${stamp}.csv`, csv, 'text/csv;charset=utf-8;')) {
+            showToast(`已导出 ${hist.length} 局 CSV 账单报表`);
+          }
         });
 
         document.getElementById('btn-export-json').addEventListener('click', () => {
           const stamp = new Date().toISOString().slice(0, 10);
           const payload = JSON.stringify({ exportedAt: formatClockNow(), edition: 'single-desk', state }, null, 2);
-          triggerDownload(`roulette_desk_backup_${stamp}.json`, payload, 'application/json');
-          showToast('完整账本 JSON 备份已下载');
+          if (!triggerDownload(`roulette_desk_backup_${stamp}.json`, payload, 'application/json')) {
+            showToast('完整账本 JSON 备份已下载');
+          }
         });
 
         document.getElementById('btn-import-json').addEventListener('click', () => {
@@ -3269,9 +3312,9 @@
           renderAll();
         });
 
-        document.getElementById('btn-copy-payout').addEventListener('click', () => {
+        const buildPayoutSummaryText = () => {
           const s = state.settlementResult;
-          if (!s) return;
+          if (!s) return '';
           const lines = [
             `【第 ${state.roundNumber} 局轮盘派彩单】开奖：${s.winNum}号 (1粒=RM2)`,
             `全桌总收：${s.totalAllBet}粒 (RM${s.totalAllBet * RM_PER_CREDIT})`,
@@ -3282,7 +3325,17 @@
             const netRM = r.netCredits * RM_PER_CREDIT;
             lines.push(`• ${r.playerName} | 押RM${r.betCredits * RM_PER_CREDIT} | 应发RM${r.winCredits * RM_PER_CREDIT} | 净${netRM >= 0 ? '+RM' + netRM : '-RM' + Math.abs(netRM)} | 余RM${r.finalCredits * RM_PER_CREDIT}`);
           });
-          copyTextSafe(lines.join('\n'), '本局派彩总单已复制！');
+          return lines.join('\n');
+        };
+
+        document.getElementById('btn-copy-payout').addEventListener('click', () => {
+          const txt = buildPayoutSummaryText();
+          if (txt) copyTextSafe(txt, '本局派彩总单已复制！');
+        });
+        const btnSharePayout = document.getElementById('btn-share-payout');
+        if (btnSharePayout) btnSharePayout.addEventListener('click', () => {
+          const txt = buildPayoutSummaryText();
+          if (txt) shareTextSafe(txt, '本局派彩总单已复制！');
         });
 
         const openAddModal = () => {
@@ -3328,6 +3381,14 @@
             if (e.target === bd) bd.classList.add('hidden');
           });
         });
+      }
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.getAppRole === 'function' && window.AndroidBridge.getAppRole() === 'waiter') {
+        const qrLink = document.getElementById('link-qr-mode');
+        if (qrLink) {
+          qrLink.setAttribute('href', './waiter.html');
+          qrLink.textContent = '返回扫码总控';
+        }
       }
 
       buildTableGrid();
