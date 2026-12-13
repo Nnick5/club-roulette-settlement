@@ -1446,6 +1446,10 @@
       justify-content: center;
       padding: 16px;
     }
+    body[data-app-role="waiter"] #pin-unlock-modal {
+      background: rgba(2, 12, 9, 0.96);
+      backdrop-filter: blur(10px);
+    }
 
     .modal-card {
       width: 100%;
@@ -1963,6 +1967,7 @@
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span id="payout-totals-label" style="font-size:11px;font-weight:800;color:var(--gold-bright);"></span>
             <button id="btn-copy-payout" type="button" class="btn-sm emerald">复制派彩总单</button>
+            <button id="btn-share-payout" type="button" class="btn-sm sky">分享派彩</button>
           </div>
         </div>
         <div id="waiter-payout-list" class="list-stack"></div>
@@ -2029,11 +2034,14 @@
       <div class="qr-white-frame">
         <div id="qr-code-container"></div>
       </div>
-      <div style="font-size:11.5px;color:var(--felt-muted);">亮给服务员扫码收单，或复制下方短代码发给服务员：</div>
+      <div style="font-size:11.5px;color:var(--felt-muted);">亮给服务员扫码收单，或复制/转发下方短代码给服务员：</div>
       <div style="display:flex;gap:6px;">
         <input id="slip-short-code" type="text" readonly class="code-input" />
         <button id="btn-copy-slip" type="button" class="btn-sm emerald" style="flex-shrink:0;">复制代码</button>
       </div>
+      <button id="btn-share-slip" type="button" class="btn-sm sky" style="justify-content:center;padding:9px;width:100%;">
+        转发注单给服务员（微信 / WhatsApp）
+      </button>
     </div>
   </div>
 
@@ -2157,6 +2165,7 @@
     </div>
   </div>
 
+  <script src="./vendor/jsQR.js"></script>
   <script>
     (() => {
       'use strict';
@@ -2852,7 +2861,9 @@
       }
 
       function decodeShortStringToSlip(rawStr) {
-        const str = (rawStr || '').trim();
+        const raw = String(rawStr || '').trim();
+        const match = raw.match(/R1\|[^\s]+/);
+        const str = match ? match[0] : raw;
         if (!str.startsWith('R1|')) return null;
         const parts = str.split('|');
         if (parts.length < 3 || !parts[2]) return null;
@@ -2885,7 +2896,7 @@
         document.getElementById('slip-short-code').value = shortCode;
 
         const qrBox = document.getElementById('qr-code-container');
-        const svg = OfflineQR.toSVG(shortCode, 196);
+        const svg = OfflineQR.toSVG(shortCode, 206);
         if (svg) {
           qrBox.innerHTML = svg;
         } else {
@@ -2895,6 +2906,11 @@
       }
 
       async function copyTextSafe(text, okMsg) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+          window.AndroidBridge.copyText(String(text));
+          showToast(okMsg);
+          return;
+        }
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
@@ -2917,49 +2933,84 @@
         document.body.removeChild(ta);
       }
 
+      async function shareTextSafe(text, fallbackOkMsg) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+          window.AndroidBridge.shareText(String(text));
+          return;
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ text });
+            return;
+          } catch (_) {}
+        }
+        await copyTextSafe(text, fallbackOkMsg || '内容已复制，可直接粘贴发送！');
+      }
+
       /* =====================================================================
          7. WAITER CONSOLE (Scanner, Paste, Merged Inspect, Idempotent Settle)
          ===================================================================== */
       let scannerStream = null;
       let scannerRafId = null;
 
-      function openQrScannerModal() {
-        if (appState.waiterLocked) return showToast('当前已停盘锁定！如需继续收单请先解除停盘');
-        document.getElementById('qr-scanner-modal').classList.remove('hidden');
+      function startScannerCamera() {
         const statusEl = document.getElementById('scanner-status-msg');
         const video = document.getElementById('scanner-video');
+        const canvas = document.getElementById('scanner-canvas');
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           statusEl.textContent = '当前环境不支持调用摄像头，请点击下方【粘贴短代码收单】';
           return;
         }
 
+        const hasJsQR = typeof window.jsQR === 'function';
         const hasNativeDetector = typeof window.BarcodeDetector !== 'undefined';
-        if (!hasNativeDetector) {
-          statusEl.textContent = '正在开启摄像头（若不支持原生扫码，建议改用粘贴短代码）...';
-        } else {
-          statusEl.textContent = '摄像头已开启，请对准玩家手机二维码...';
-        }
+        statusEl.textContent = (hasJsQR || hasNativeDetector)
+          ? '摄像头已开启，请将框内对准玩家二维码...'
+          : '摄像头已开启（若无法识别请点下方【粘贴短代码收单】）...';
 
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
           .then(stream => {
             scannerStream = stream;
             video.srcObject = stream;
-            video.play();
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
 
-            if (!hasNativeDetector) {
-              statusEl.textContent = '当前浏览器无内置 QR 引擎，请点下方【粘贴短代码收单】更快捷';
+            if (!hasJsQR && !hasNativeDetector) {
+              statusEl.textContent = '当前设备缺少 QR 解码引擎，请使用下方【粘贴短代码收单】';
               return;
             }
 
-            const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-            const scanTick = async () => {
+            const ctx = hasJsQR && canvas ? canvas.getContext('2d', { willReadFrequently: true }) : null;
+            const detector = (!hasJsQR && hasNativeDetector) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+            let lastScanTs = 0;
+
+            const scanTick = async (ts) => {
               if (!scannerStream) return;
-              if (video.readyState === video.HAVE_ENOUGH_DATA) {
+              if (video.readyState === video.HAVE_ENOUGH_DATA && ts - lastScanTs >= 110) {
+                lastScanTs = ts;
                 try {
-                  const codes = await detector.detect(video);
-                  for (const code of codes) {
-                    const decoded = decodeShortStringToSlip(code.rawValue);
+                  let rawValue = '';
+                  if (ctx && video.videoWidth > 0 && video.videoHeight > 0) {
+                    const maxDim = 480;
+                    const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+                    const w = Math.max(1, Math.round(video.videoWidth * scale));
+                    const h = Math.max(1, Math.round(video.videoHeight * scale));
+                    if (canvas.width !== w || canvas.height !== h) {
+                      canvas.width = w;
+                      canvas.height = h;
+                    }
+                    ctx.drawImage(video, 0, 0, w, h);
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const code = window.jsQR(imgData.data, w, h, { inversionAttempts: 'dontInvert' });
+                    if (code && code.data) rawValue = code.data;
+                  } else if (detector) {
+                    const codes = await detector.detect(video);
+                    if (codes && codes.length > 0 && codes[0].rawValue) rawValue = codes[0].rawValue;
+                  }
+
+                  if (rawValue) {
+                    const decoded = decodeShortStringToSlip(rawValue);
                     if (decoded) {
                       closeQrScannerModal();
                       ingestWaiterSlip(decoded);
@@ -2973,8 +3024,28 @@
             scannerRafId = requestAnimationFrame(scanTick);
           })
           .catch(() => {
-            statusEl.textContent = '无法打开摄像头（本地 file:// 可能被拦截），请点击下方【粘贴短代码收单】';
+            statusEl.textContent = '无法打开摄像头（请授予相机权限，或点击下方【粘贴短代码收单】）';
           });
+      }
+
+      window.__onAndroidCameraPermissionResult = (granted) => {
+        if (document.getElementById('qr-scanner-modal').classList.contains('hidden')) return;
+        if (granted) startScannerCamera();
+        else document.getElementById('scanner-status-msg').textContent = '未授予相机权限，请使用下方【粘贴短代码收单】';
+      };
+
+      function openQrScannerModal() {
+        if (appState.waiterLocked) return showToast('当前已停盘锁定！如需继续收单请先解除停盘');
+        document.getElementById('qr-scanner-modal').classList.remove('hidden');
+        document.getElementById('scanner-status-msg').textContent = '正在启动摄像头...';
+        if (window.AndroidBridge && typeof window.AndroidBridge.ensureCameraPermission === 'function') {
+          const alreadyGranted = window.AndroidBridge.ensureCameraPermission();
+          if (!alreadyGranted) {
+            document.getElementById('scanner-status-msg').textContent = '请在系统弹窗中允许相机权限...';
+            return;
+          }
+        }
+        startScannerCamera();
       }
 
       function closeQrScannerModal() {
@@ -3181,6 +3252,9 @@
 
       function renderAll() {
         const isClient = appState.mode === 'client';
+        const setHidden = (id, hide) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', hide); };
+        const setActive = (id, act) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', act); };
+
         const cabinet = document.getElementById('casino-cabinet');
         cabinet.classList.toggle('mode-waiter', !isClient);
         cabinet.classList.toggle('peek-mode', appState.peekMode);
@@ -3188,22 +3262,23 @@
         // Theme UI sync
         document.documentElement.setAttribute('data-theme', appState.theme);
         document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('active', b.dataset.themeSet === appState.theme));
-        document.getElementById('btn-peek-nums').classList.toggle('active', appState.peekMode);
+        setActive('btn-peek-nums', appState.peekMode);
 
-        // Mode toggles
-        document.getElementById('btn-mode-client').classList.toggle('active', isClient);
-        document.getElementById('btn-mode-waiter').classList.toggle('active', !isClient);
-        document.getElementById('top-client-identity').classList.toggle('hidden', !isClient);
-        document.getElementById('top-waiter-status').classList.toggle('hidden', isClient);
-        document.getElementById('waiter-top-actions').classList.toggle('hidden', isClient);
-        document.getElementById('waiter-merged-banner').classList.toggle('hidden', isClient);
-        document.getElementById('waiter-bottom-panel').classList.toggle('hidden', isClient);
-        document.getElementById('client-chip-controls').classList.toggle('hidden', !isClient);
-        document.getElementById('client-arcade-buttons').classList.toggle('hidden', !isClient);
-        document.getElementById('btn-generate-slip').classList.toggle('hidden', !isClient);
-        document.getElementById('waiter-side-legend').classList.toggle('hidden', isClient);
+        // Mode toggles (null-safe for standalone player.html / waiter.html bundles)
+        setActive('btn-mode-client', isClient);
+        setActive('btn-mode-waiter', !isClient);
+        setHidden('top-client-identity', !isClient);
+        setHidden('top-waiter-status', isClient);
+        setHidden('waiter-top-actions', isClient);
+        setHidden('waiter-merged-banner', isClient);
+        setHidden('waiter-bottom-panel', isClient);
+        setHidden('client-chip-controls', !isClient);
+        setHidden('client-arcade-buttons', !isClient);
+        setHidden('btn-generate-slip', !isClient);
+        setHidden('waiter-side-legend', isClient);
 
-        document.getElementById('client-name-input').value = appState.clientName;
+        const clientNameInp = document.getElementById('client-name-input');
+        if (clientNameInp) clientNameInp.value = appState.clientName;
         document.getElementById('place-bets-title').innerHTML = isClient
           ? 'PLACE<br>YOUR BETS'
           : (appState.waiterSettlement ? 'SETTLEMENT<br>RESULT' : (appState.waiterLocked ? 'GAME OVER<br>照单落注' : 'MERGED<br>TABLE'));
@@ -3316,23 +3391,34 @@
           document.getElementById('led-bet-val').textContent = allBet.toLocaleString('en-US');
           document.getElementById('led-bet-rm').textContent = `RM${(allBet * RM_PER_CREDIT).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
-          document.getElementById('waiter-round-num').textContent = appState.waiterRound;
-          document.getElementById('waiter-slip-count').textContent = `${appState.waiterSlips.length} 人`;
-          document.getElementById('waiter-total-summary').textContent = `${allBet}粒 (RM${allBet * RM_PER_CREDIT})`;
+          const elRound = document.getElementById('waiter-round-num');
+          if (elRound) elRound.textContent = appState.waiterRound;
+          const elSlipCnt = document.getElementById('waiter-slip-count');
+          if (elSlipCnt) elSlipCnt.textContent = `${appState.waiterSlips.length} 人`;
+          const elTotalSum = document.getElementById('waiter-total-summary');
+          if (elTotalSum) elTotalSum.textContent = `${allBet}粒 (RM${allBet * RM_PER_CREDIT})`;
 
           const lockBadge = document.getElementById('waiter-lock-badge');
           const toggleBtn = document.getElementById('btn-toggle-lock');
           if (appState.waiterLocked) {
-            lockBadge.className = 'lock-pill locked';
-            lockBadge.innerHTML = '<span class="status-dot"></span>已停盘锁定';
-            toggleBtn.className = 'w-act-btn w-btn-unlock';
-            toggleBtn.textContent = '解除停盘';
+            if (lockBadge) {
+              lockBadge.className = 'lock-pill locked';
+              lockBadge.innerHTML = '<span class="status-dot"></span>已停盘锁定';
+            }
+            if (toggleBtn) {
+              toggleBtn.className = 'w-act-btn w-btn-unlock';
+              toggleBtn.textContent = '解除停盘';
+            }
             document.getElementById('table-status-caption').textContent = 'Game Over · 已停盘，请照合并筹码落注机台';
           } else {
-            lockBadge.className = 'lock-pill open';
-            lockBadge.innerHTML = '<span class="status-dot"></span>开放收单';
-            toggleBtn.className = 'w-act-btn w-btn-lock';
-            toggleBtn.textContent = '停盘锁定';
+            if (lockBadge) {
+              lockBadge.className = 'lock-pill open';
+              lockBadge.innerHTML = '<span class="status-dot"></span>开放收单';
+            }
+            if (toggleBtn) {
+              toggleBtn.className = 'w-act-btn w-btn-lock';
+              toggleBtn.textContent = '停盘锁定';
+            }
             document.getElementById('table-status-caption').textContent = '收单中 · 支持扫码或粘贴短代码合单';
           }
 
@@ -3356,6 +3442,7 @@
       function renderWaiterBottomPanel() {
         // 1. 0-36 Winning Number Pad
         const pad = document.getElementById('waiter-win-pad');
+        if (!pad) return;
         const activeWin = appState.waiterSettlement ? appState.waiterSettlement.winNum : null;
         let padHTML = '';
         for (let n = 0; n <= 36; n++) {
@@ -3487,7 +3574,21 @@
         }
       }
 
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
       function triggerDownload(filename, content, mime) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+          const res = window.AndroidBridge.saveBase64File(filename, mime, utf8ToBase64(content));
+          if (typeof res === 'string' && res.startsWith('ok:')) {
+            showToast(`已保存到手机：${res.slice(3)}`);
+            return true;
+          }
+        }
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3497,6 +3598,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return false;
       }
 
       function requestEnterWaiterMode() {
@@ -3530,24 +3632,58 @@
         }
       }
 
+      function buildPayoutText() {
+        const st = appState.waiterSettlement;
+        if (!st) return '';
+        const lines = [
+          `【第 ${appState.waiterRound} 局轮盘派彩单】开奖：${st.winNum}号 (1粒=RM2)`,
+          `全桌总收：${st.totalAllBet}粒 (RM${st.totalAllBet * RM_PER_CREDIT})`,
+          `全桌总派：${st.totalAllWin}粒 (RM${st.totalAllWin * RM_PER_CREDIT})`,
+          '--- 客户明细 ---'
+        ];
+        st.payouts.forEach(p => {
+          const netRM = p.netCredits * RM_PER_CREDIT;
+          lines.push(`• ${p.playerName} | 押RM${p.betCredits * RM_PER_CREDIT} | 应发RM${p.winCredits * RM_PER_CREDIT} | 净${netRM >= 0 ? '+RM' + netRM : '-RM' + Math.abs(netRM)} | 余RM${p.balanceCredits * RM_PER_CREDIT}`);
+        });
+        return lines.join('\n');
+      }
+
+      window.__handleAndroidBack = () => {
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+        if (openModals.length > 0) {
+          const top = openModals[openModals.length - 1];
+          if (top.id === 'pin-unlock-modal' && document.body.dataset.appRole === 'waiter' && !waiterUnlocked) {
+            return 'exit';
+          }
+          if (top.id === 'qr-scanner-modal') closeQrScannerModal();
+          else top.classList.add('hidden');
+          return 'handled';
+        }
+        return 'exit';
+      };
+
       /* =====================================================================
          9. EVENT BINDINGS & INIT
          ===================================================================== */
       function bindEvents() {
         // Role switch (Waiter protected by PIN)
-        document.getElementById('btn-mode-client').addEventListener('click', () => { appState.mode = 'client'; saveState(); renderAll(); clearPreview(); });
-        document.getElementById('btn-mode-waiter').addEventListener('click', requestEnterWaiterMode);
+        const btnClient = document.getElementById('btn-mode-client');
+        const btnWaiter = document.getElementById('btn-mode-waiter');
+        if (btnClient) btnClient.addEventListener('click', () => { appState.mode = 'client'; saveState(); renderAll(); clearPreview(); });
+        if (btnWaiter) btnWaiter.addEventListener('click', requestEnterWaiterMode);
 
         // PIN Unlock & Change
-        document.getElementById('btn-confirm-pin-unlock').addEventListener('click', verifyPinAndEnter);
-        document.getElementById('pin-unlock-input').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') verifyPinAndEnter();
-        });
-        document.getElementById('btn-change-pin').addEventListener('click', () => {
+        const btnPinUnlock = document.getElementById('btn-confirm-pin-unlock');
+        if (btnPinUnlock) btnPinUnlock.addEventListener('click', verifyPinAndEnter);
+        const inpPinUnlock = document.getElementById('pin-unlock-input');
+        if (inpPinUnlock) inpPinUnlock.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPinAndEnter(); });
+        const btnChangePin = document.getElementById('btn-change-pin');
+        if (btnChangePin) btnChangePin.addEventListener('click', () => {
           document.getElementById('pin-new-input').value = '';
           document.getElementById('pin-change-modal').classList.remove('hidden');
         });
-        document.getElementById('btn-save-pin').addEventListener('click', () => {
+        const btnSavePin = document.getElementById('btn-save-pin');
+        if (btnSavePin) btnSavePin.addEventListener('click', () => {
           const next = document.getElementById('pin-new-input').value.trim();
           if (next !== '' && !/^\d{4,6}$/.test(next)) {
             showToast('请输入 4–6 位纯数字密码，或留空关闭密码锁');
@@ -3559,8 +3695,18 @@
           document.getElementById('pin-change-modal').classList.add('hidden');
           showToast(next ? '服务员总控密码已更新' : '已关闭总控密码锁（免密模式）');
         });
-        document.getElementById('btn-lock-waiter').addEventListener('click', () => {
+        const btnLockWaiter = document.getElementById('btn-lock-waiter');
+        if (btnLockWaiter) btnLockWaiter.addEventListener('click', () => {
           waiterUnlocked = false;
+          if (document.body.dataset.appRole === 'waiter') {
+            if (!appState.waiterPin) {
+              showToast('当前未设密码，请先点“改密码”设置 4 位密码');
+              return;
+            }
+            requestEnterWaiterMode();
+            showToast('服务员总控已立即锁定');
+            return;
+          }
           appState.mode = 'client';
           saveState();
           renderAll();
@@ -3569,7 +3715,8 @@
         });
 
         // CSV Export & JSON Backup / Restore
-        document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const btnCsv = document.getElementById('btn-export-csv');
+        if (btnCsv) btnCsv.addEventListener('click', () => {
           const hist = appState.roundHistory || [];
           if (hist.length === 0) return showToast('暂无已结算历史局次可导出');
           const rows = [['局次', '时间', '开奖号码', '客户名', '本局押(粒)', '本局押(RM)', '应发派彩(粒)', '应发派彩(RM)', '客户净盈亏(RM)', '最新余额(RM)']];
@@ -3585,21 +3732,26 @@
           });
           const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
           const stamp = new Date().toISOString().slice(0, 10);
-          triggerDownload(`roulette_qr_ledger_${stamp}.csv`, csv, 'text/csv;charset=utf-8;');
-          showToast(`已导出 ${hist.length} 局 CSV 账单报表`);
+          if (!triggerDownload(`roulette_qr_ledger_${stamp}.csv`, csv, 'text/csv;charset=utf-8;')) {
+            showToast(`已导出 ${hist.length} 局 CSV 账单报表`);
+          }
         });
 
-        document.getElementById('btn-export-json').addEventListener('click', () => {
+        const btnJson = document.getElementById('btn-export-json');
+        if (btnJson) btnJson.addEventListener('click', () => {
           const stamp = new Date().toISOString().slice(0, 10);
           const payload = JSON.stringify({ exportedAt: formatClockNow(), edition: 'qr', state: appState }, null, 2);
-          triggerDownload(`roulette_qr_backup_${stamp}.json`, payload, 'application/json');
-          showToast('完整账本 JSON 备份已下载');
+          if (!triggerDownload(`roulette_qr_backup_${stamp}.json`, payload, 'application/json')) {
+            showToast('完整账本 JSON 备份已下载');
+          }
         });
 
-        document.getElementById('btn-import-json').addEventListener('click', () => {
+        const btnImportJson = document.getElementById('btn-import-json');
+        if (btnImportJson) btnImportJson.addEventListener('click', () => {
           document.getElementById('input-import-json').click();
         });
-        document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const inpImportJson = document.getElementById('input-import-json');
+        if (inpImportJson) inpImportJson.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
@@ -3640,15 +3792,18 @@
         });
 
         // Client name & topup
-        document.getElementById('client-name-input').addEventListener('change', (e) => {
+        const clientNameInp = document.getElementById('client-name-input');
+        if (clientNameInp) clientNameInp.addEventListener('change', (e) => {
           appState.clientName = e.target.value.trim() || '匿名玩家';
           saveState();
         });
-        document.getElementById('btn-open-topup').addEventListener('click', () => {
+        const btnOpenTopup = document.getElementById('btn-open-topup');
+        if (btnOpenTopup) btnOpenTopup.addEventListener('click', () => {
           document.getElementById('topup-credits-input').value = appState.clientCredits;
           document.getElementById('client-topup-modal').classList.remove('hidden');
         });
-        document.getElementById('btn-confirm-topup').addEventListener('click', () => {
+        const btnConfirmTopup = document.getElementById('btn-confirm-topup');
+        if (btnConfirmTopup) btnConfirmTopup.addEventListener('click', () => {
           const val = parseInt(document.getElementById('topup-credits-input').value, 10);
           if (!isNaN(val) && val >= 0) {
             appState.clientCredits = val;
@@ -3663,34 +3818,60 @@
         document.querySelectorAll('.selector-chip').forEach(btn => {
           btn.addEventListener('click', () => selectChip(Number(btn.dataset.chip)));
         });
-        document.getElementById('btn-undo').addEventListener('click', undoLastAction);
-        document.getElementById('btn-clear').addEventListener('click', clearAllDrafts);
-        document.getElementById('btn-generate-slip').addEventListener('click', openPlayerSlipModal);
+        const btnUndo = document.getElementById('btn-undo');
+        if (btnUndo) btnUndo.addEventListener('click', undoLastAction);
+        const btnClear = document.getElementById('btn-clear');
+        if (btnClear) btnClear.addEventListener('click', clearAllDrafts);
+        const btnGenSlip = document.getElementById('btn-generate-slip');
+        if (btnGenSlip) btnGenSlip.addEventListener('click', openPlayerSlipModal);
 
         // Call bets on wheel arcs
         document.querySelectorAll('.arc-btn').forEach(g => {
           g.addEventListener('click', () => handleCallBet(g.dataset.call));
         });
 
-        // Slip copy
-        document.getElementById('btn-copy-slip').addEventListener('click', () => {
+        // Slip copy & share
+        const btnCopySlip = document.getElementById('btn-copy-slip');
+        if (btnCopySlip) btnCopySlip.addEventListener('click', () => {
           copyTextSafe(document.getElementById('slip-short-code').value, '注单短代码已复制，可直接发给服务员！');
+        });
+        const btnShareSlip = document.getElementById('btn-share-slip');
+        if (btnShareSlip) btnShareSlip.addEventListener('click', () => {
+          const pName = document.getElementById('modal-slip-player').textContent || appState.clientName;
+          const totalTxt = document.getElementById('modal-slip-total').textContent || '';
+          const code = document.getElementById('slip-short-code').value;
+          shareTextSafe(`【轮盘注单】${pName} · ${totalTxt}\n${code}`, '注单内容已复制，可直接粘贴发给服务员！');
         });
 
         // Waiter top controls
-        document.getElementById('btn-open-scanner').addEventListener('click', openQrScannerModal);
-        document.getElementById('btn-close-scanner').addEventListener('click', closeQrScannerModal);
-        document.getElementById('btn-scanner-to-paste').addEventListener('click', () => {
+        const btnOpenScanner = document.getElementById('btn-open-scanner');
+        if (btnOpenScanner) btnOpenScanner.addEventListener('click', openQrScannerModal);
+        const btnCloseScanner = document.getElementById('btn-close-scanner');
+        if (btnCloseScanner) btnCloseScanner.addEventListener('click', closeQrScannerModal);
+        const btnScannerToPaste = document.getElementById('btn-scanner-to-paste');
+        if (btnScannerToPaste) btnScannerToPaste.addEventListener('click', () => {
           closeQrScannerModal();
           document.getElementById('paste-code-input').value = '';
           document.getElementById('paste-slip-modal').classList.remove('hidden');
         });
-        document.getElementById('btn-open-paste').addEventListener('click', () => {
+        const btnOpenPaste = document.getElementById('btn-open-paste');
+        if (btnOpenPaste) btnOpenPaste.addEventListener('click', () => {
           if (appState.waiterLocked) return showToast('当前已停盘锁定！请先解除停盘');
           document.getElementById('paste-code-input').value = '';
           document.getElementById('paste-slip-modal').classList.remove('hidden');
         });
-        document.getElementById('btn-read-clipboard').addEventListener('click', async () => {
+        const btnReadClip = document.getElementById('btn-read-clipboard');
+        if (btnReadClip) btnReadClip.addEventListener('click', async () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.readClipboard === 'function') {
+            const nativeTxt = window.AndroidBridge.readClipboard() || '';
+            if (nativeTxt) {
+              document.getElementById('paste-code-input').value = nativeTxt;
+              showToast('已读取手机剪贴板内容');
+            } else {
+              showToast('剪贴板为空，请先复制玩家注单码');
+            }
+            return;
+          }
           try {
             const txt = await navigator.clipboard.readText();
             document.getElementById('paste-code-input').value = txt;
@@ -3699,21 +3880,25 @@
             showToast('请长按输入框手动粘贴');
           }
         });
-        document.getElementById('btn-import-paste').addEventListener('click', () => {
+        const btnImportPaste = document.getElementById('btn-import-paste');
+        if (btnImportPaste) btnImportPaste.addEventListener('click', () => {
           const decoded = decodeShortStringToSlip(document.getElementById('paste-code-input').value);
           if (!decoded) return showToast('注单代码格式不正确，请重新复制');
           document.getElementById('paste-slip-modal').classList.add('hidden');
           ingestWaiterSlip(decoded);
         });
-        document.getElementById('btn-toggle-lock').addEventListener('click', () => {
+        const btnToggleLock = document.getElementById('btn-toggle-lock');
+        if (btnToggleLock) btnToggleLock.addEventListener('click', () => {
           appState.waiterLocked = !appState.waiterLocked;
           showToast(appState.waiterLocked ? '已停盘锁定！请照合并绿桌按机台' : '已解除停盘，可继续收单');
           saveState();
           renderAll();
         });
-        document.getElementById('btn-load-demo').addEventListener('click', loadDemoMultiSlips);
+        const btnLoadDemo = document.getElementById('btn-load-demo');
+        if (btnLoadDemo) btnLoadDemo.addEventListener('click', loadDemoMultiSlips);
 
-        document.getElementById('btn-next-round').addEventListener('click', () => {
+        const btnNextRound = document.getElementById('btn-next-round');
+        if (btnNextRound) btnNextRound.addEventListener('click', () => {
           appState.waiterRound += 1;
           appState.waiterLocked = false;
           appState.waiterSlips = [];
@@ -3725,20 +3910,15 @@
           renderAll();
         });
 
-        document.getElementById('btn-copy-payout').addEventListener('click', () => {
-          const st = appState.waiterSettlement;
-          if (!st) return;
-          const lines = [
-            `【第 ${appState.waiterRound} 局轮盘派彩单】开奖：${st.winNum}号 (1粒=RM2)`,
-            `全桌总收：${st.totalAllBet}粒 (RM${st.totalAllBet * RM_PER_CREDIT})`,
-            `全桌总派：${st.totalAllWin}粒 (RM${st.totalAllWin * RM_PER_CREDIT})`,
-            '--- 客户明细 ---'
-          ];
-          st.payouts.forEach(p => {
-            const netRM = p.netCredits * RM_PER_CREDIT;
-            lines.push(`• ${p.playerName} | 押RM${p.betCredits * RM_PER_CREDIT} | 应发RM${p.winCredits * RM_PER_CREDIT} | 净${netRM >= 0 ? '+RM' + netRM : '-RM' + Math.abs(netRM)} | 余RM${p.balanceCredits * RM_PER_CREDIT}`);
-          });
-          copyTextSafe(lines.join('\n'), '本局派彩总单已复制，可直接发群！');
+        const btnCopyPayout = document.getElementById('btn-copy-payout');
+        if (btnCopyPayout) btnCopyPayout.addEventListener('click', () => {
+          const txt = buildPayoutText();
+          if (txt) copyTextSafe(txt, '本局派彩总单已复制，可直接发群！');
+        });
+        const btnSharePayout = document.getElementById('btn-share-payout');
+        if (btnSharePayout) btnSharePayout.addEventListener('click', () => {
+          const txt = buildPayoutText();
+          if (txt) shareTextSafe(txt, '本局派彩总单已复制，可直接发群！');
         });
 
         // Payout Info Modal
@@ -3748,11 +3928,17 @@
 
         // Generic modal closers
         document.querySelectorAll('[data-close]').forEach(btn => {
-          btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden'));
+          btn.addEventListener('click', () => {
+            if (btn.dataset.close === 'pin-unlock-modal' && document.body.dataset.appRole === 'waiter' && !waiterUnlocked) {
+              return showToast('请输入服务员密码后进入总控台');
+            }
+            document.getElementById(btn.dataset.close).classList.add('hidden');
+          });
         });
         document.querySelectorAll('.modal-backdrop').forEach(bd => {
           bd.addEventListener('click', (e) => {
             if (e.target === bd) {
+              if (bd.id === 'pin-unlock-modal' && document.body.dataset.appRole === 'waiter' && !waiterUnlocked) return;
               if (bd.id === 'qr-scanner-modal') closeQrScannerModal();
               else bd.classList.add('hidden');
             }
@@ -3764,8 +3950,16 @@
       buildWheelSVG();
       selectChip(appState.selectedChip || 1);
       bindEvents();
+      if (document.body.dataset.appRole === 'player') {
+        appState.mode = 'client';
+      } else if (document.body.dataset.appRole === 'waiter') {
+        appState.mode = 'waiter';
+      }
       renderAll();
       clearPreview();
+      if (document.body.dataset.appRole === 'waiter' && appState.waiterPin && !waiterUnlocked) {
+        requestEnterWaiterMode();
+      }
     })();
   </script>
 </body>

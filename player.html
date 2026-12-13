@@ -1,0 +1,3759 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>轮盘下注 · 玩家专用版</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b7251' stroke='%23e5bc55' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c81212' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS — 3 Curated Color Themes (Classic / Royal / Midnight)
+          Matched 1:1 to Malaysian Electronic Roulette Machine Aesthetic
+       ===================================================================== */
+    :root,
+    html[data-theme="classic"] {
+      --bg-page: #041912;
+      --bg-page-glow: radial-gradient(circle at 50% 0%, #0b3325 0%, #041912 65%);
+      --felt-center: #129067;
+      --felt-mid: #0b7352;
+      --felt-edge: #064933;
+      --felt-line: rgba(224, 252, 241, 0.56);
+      --felt-line-strong: rgba(238, 255, 249, 0.86);
+      --felt-hover: rgba(250, 204, 21, 0.25);
+      --felt-text: #f3fbf7;
+      --felt-muted: rgba(220, 246, 236, 0.8);
+
+      --oval-red-top: #f23131;
+      --oval-red-mid: #c81313;
+      --oval-red-bot: #8a0808;
+      --oval-red-rim: rgba(255, 202, 202, 0.45);
+
+      --oval-blk-top: #363e47;
+      --oval-blk-mid: #13171c;
+      --oval-blk-bot: #050709;
+      --oval-blk-rim: rgba(255, 255, 255, 0.3);
+
+      --oval-grn-top: #18a574;
+      --oval-grn-bot: #0a6c4a;
+
+      --gold: #f2c54b;
+      --gold-bright: #ffe072;
+      --gold-dim: rgba(242, 197, 75, 0.34);
+
+      --wood-top: #651f16;
+      --wood-mid: #40110b;
+      --wood-bot: #220603;
+      --wood-trim: #d4a64a;
+
+      --lcd-bg: linear-gradient(180deg, #1a2333 0%, #2b364d 52%, #161e2d 100%);
+      --lcd-border: #6f7e9c;
+
+      --chrome-panel: rgba(8, 28, 21, 0.92);
+      --chrome-card: rgba(10, 38, 28, 0.94);
+      --chrome-border: rgba(220, 250, 238, 0.18);
+
+      --win-green: #4ade80;
+      --loss-red: #fb7185;
+    }
+
+    html[data-theme="royal"] {
+      --bg-page: #05110e;
+      --bg-page-glow: radial-gradient(circle at 50% 0%, #0d2b22 0%, #05110e 65%);
+      --felt-center: #0d6651;
+      --felt-mid: #084d3d;
+      --felt-edge: #042d24;
+      --felt-line: rgba(235, 210, 148, 0.48);
+      --felt-line-strong: rgba(245, 218, 138, 0.84);
+      --felt-hover: rgba(242, 197, 75, 0.24);
+      --felt-text: #faf6eb;
+      --felt-muted: rgba(240, 230, 204, 0.78);
+
+      --oval-red-top: #d92626;
+      --oval-red-mid: #a91414;
+      --oval-red-bot: #6d0909;
+      --oval-red-rim: rgba(246, 214, 146, 0.45);
+
+      --oval-blk-top: #2c3138;
+      --oval-blk-mid: #12161b;
+      --oval-blk-bot: #06080a;
+      --oval-blk-rim: rgba(246, 214, 146, 0.32);
+
+      --oval-grn-top: #127c61;
+      --oval-grn-bot: #074e3c;
+
+      --gold: #e6bc58;
+      --gold-bright: #ffe18b;
+      --gold-dim: rgba(230, 188, 88, 0.34);
+
+      --wood-top: #462214;
+      --wood-mid: #2b130b;
+      --wood-bot: #160804;
+      --wood-trim: #deb456;
+
+      --lcd-bg: linear-gradient(180deg, #161d25 0%, #222d38 52%, #12181f 100%);
+      --lcd-border: #8d7644;
+
+      --chrome-panel: rgba(8, 22, 18, 0.94);
+      --chrome-card: rgba(11, 32, 26, 0.95);
+      --chrome-border: rgba(230, 188, 88, 0.24);
+
+      --win-green: #34d399;
+      --loss-red: #f87171;
+    }
+
+    html[data-theme="midnight"] {
+      --bg-page: #070b12;
+      --bg-page-glow: radial-gradient(circle at 50% 0%, #111d30 0%, #070b12 65%);
+      --felt-center: #18273a;
+      --felt-mid: #101b29;
+      --felt-edge: #0a111a;
+      --felt-line: rgba(154, 186, 222, 0.4);
+      --felt-line-strong: rgba(202, 226, 252, 0.78);
+      --felt-hover: rgba(56, 189, 248, 0.24);
+      --felt-text: #f1f5f9;
+      --felt-muted: rgba(203, 213, 225, 0.78);
+
+      --oval-red-top: #eb3947;
+      --oval-red-mid: #be1d2c;
+      --oval-red-bot: #7d0f1a;
+      --oval-red-rim: rgba(255, 200, 205, 0.42);
+
+      --oval-blk-top: #313b4a;
+      --oval-blk-mid: #151c26;
+      --oval-blk-bot: #090d13;
+      --oval-blk-rim: rgba(186, 206, 228, 0.34);
+
+      --oval-grn-top: #108e65;
+      --oval-grn-bot: #085d41;
+
+      --gold: #fbbf24;
+      --gold-bright: #fde047;
+      --gold-dim: rgba(251, 191, 36, 0.36);
+
+      --wood-top: #1d283b;
+      --wood-mid: #121a28;
+      --wood-bot: #0a0f18;
+      --wood-trim: #526c92;
+
+      --lcd-bg: linear-gradient(180deg, #0b111c 0%, #162236 52%, #090f18 100%);
+      --lcd-border: #4a6285;
+
+      --chrome-panel: rgba(11, 17, 28, 0.95);
+      --chrome-card: rgba(15, 24, 38, 0.96);
+      --chrome-border: rgba(154, 186, 222, 0.22);
+
+      --win-green: #4ade80;
+      --loss-red: #fb7185;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-page);
+      background-image: var(--bg-page-glow);
+      color: var(--felt-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .serif-num { font-family: Georgia, "Times New Roman", "Songti SC", serif; }
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       2. APP SHELL & TOP NAVIGATION BAR
+       ===================================================================== */
+    .app-wrap {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 8px 8px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-bar {
+      background: var(--chrome-panel);
+      border: 1px solid var(--chrome-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+    }
+
+    .identity-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .id-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--felt-muted);
+      white-space: nowrap;
+    }
+
+    .client-input {
+      width: 104px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 5px 8px;
+      outline: none;
+    }
+    .client-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px var(--gold-dim);
+    }
+
+    .btn-chip-sm {
+      border: 1px solid rgba(74, 222, 128, 0.42);
+      background: rgba(16, 185, 129, 0.18);
+      color: #86efac;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, transform 110ms ease;
+    }
+    .btn-chip-sm:hover { background: rgba(16, 185, 129, 0.3); }
+    .btn-chip-sm:active { transform: scale(0.96); }
+
+    .round-badge {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .lock-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lock-pill.open {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .lock-pill.locked {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .role-switch {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--chrome-border);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--felt-muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .role-btn.active {
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      color: #1c1303;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Visual & Color Control Strip */
+    .visual-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .theme-pills {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid var(--chrome-border);
+      padding: 2px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--felt-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 140ms ease;
+    }
+    .theme-btn.active {
+      background: var(--gold);
+      color: #1c1303;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .peek-btn {
+      border: 1px solid var(--chrome-border);
+      background: rgba(0, 0, 0, 0.34);
+      color: var(--felt-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 140ms ease;
+    }
+    .peek-btn.active {
+      background: rgba(242, 197, 75, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    /* =====================================================================
+       3. WAITER QUICK ACTION BAR (Waiter Mode Only)
+       ===================================================================== */
+    .waiter-bar {
+      background: var(--chrome-card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 14px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    .waiter-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .w-act-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 120ms ease, filter 140ms ease;
+      min-height: 38px;
+    }
+    .w-act-btn:hover { filter: brightness(1.08); }
+    .w-act-btn:active { transform: scale(0.96); }
+    .w-btn-scan { background: linear-gradient(180deg, #1d8cf8, #0f5ec4); }
+    .w-btn-paste { background: linear-gradient(180deg, #6366f1, #4338ca); }
+    .w-btn-lock { background: linear-gradient(180deg, #e03131, #a61313); }
+    .w-btn-unlock { background: linear-gradient(180deg, #16a34a, #0e6f31); }
+
+    .waiter-summary-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--felt-muted);
+      padding: 0 2px;
+    }
+
+    .link-btn {
+      border: none;
+      background: none;
+      color: #60a5fa;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* =====================================================================
+       4. 1:1 SEAMLESS CASINO CABINET (Single Continuous Felt + Mahogany Bar)
+       ===================================================================== */
+    .casino-cabinet {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--wood-trim);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      background:
+        radial-gradient(ellipse 82% 72% at 44% 42%, var(--felt-center) 0%, var(--felt-mid) 56%, var(--felt-edge) 100%);
+      position: relative;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Subtle casino baize micro-weave texture */
+    .casino-cabinet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.38) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,0.42) 0 1px, transparent 1px 4px);
+    }
+
+    .felt-surface {
+      position: relative;
+      z-index: 1;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Top Eyebrow inside the seamless felt (Payout Card + Result Oval) */
+    .felt-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Authentic Cream-Gold Mini Payout Card matching top-left of machine photo */
+    .payout-card {
+      background: linear-gradient(180deg, #fffce8 0%, #f3e4a8 100%);
+      color: #1d2219;
+      border: 2px solid #2b8a62;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.25;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .payout-card-row {
+      display: grid;
+      grid-template-columns: auto 20px auto 18px;
+      border-bottom: 1px solid rgba(133, 94, 15, 0.32);
+    }
+    .payout-card-row:last-child { border-bottom: none; }
+    .pc-k {
+      padding: 2px 4px;
+      background: rgba(217, 179, 76, 0.22);
+      color: #2c3526;
+      letter-spacing: 0.01em;
+    }
+    .pc-v {
+      padding: 2px 3px;
+      text-align: center;
+      color: #9e1111;
+      font-variant-numeric: tabular-nums;
+      border-right: 1px solid rgba(133, 94, 15, 0.32);
+    }
+    .pc-v:last-child { border-right: none; }
+
+    /* Center Status / Inspector Pill */
+    .felt-center-banner {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .waiter-merged-pill {
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.94), rgba(127, 29, 29, 0.96));
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 10px;
+      padding: 4px 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      width: 100%;
+    }
+    .waiter-merged-pill strong {
+      display: block;
+      font-size: 11px;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+    .waiter-merged-pill span {
+      display: block;
+      font-size: 10px;
+      color: #fef08a;
+    }
+
+    .spot-tip-pill {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--felt-line);
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--felt-text);
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .spot-tip-pill strong { color: var(--gold-bright); }
+
+    /* Glossy 3D Winning Number Oval (Dynamic Red/Black/Green matching photo) */
+    .win-oval {
+      width: 108px;
+      height: 50px;
+      border-radius: 999px;
+      border: 2.5px solid #dce6ee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.52),
+        inset 0 2px 3px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 7px rgba(0, 0, 0, 0.48);
+    }
+    .win-oval::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 12px;
+      right: 12px;
+      height: 44%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+    .win-oval.is-red { background: linear-gradient(180deg, #f12e2e 0%, #c10f0f 62%, #850707 100%); }
+    .win-oval.is-black { background: linear-gradient(180deg, #353c46 0%, #14181e 62%, #050709 100%); }
+    .win-oval.is-green { background: linear-gradient(180deg, #18a574 0%, #0d724f 62%, #074730 100%); }
+
+    .win-oval-num {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 27px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.68);
+      position: relative;
+      z-index: 1;
+    }
+    .win-oval-meta {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: 0.05em;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =====================================================================
+       5. MAIN FELT SPLIT (Left 1:1 Table Grid + Right Wheel/Chips/Actions)
+       ===================================================================== */
+    .felt-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(168px, 0.92fr);
+      gap: 10px;
+      align-items: start;
+    }
+
+    /* Left Roulette Table */
+    .table-side {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .table-grid-shell {
+      display: grid;
+      grid-template-columns: 16px 34px 34px minmax(0, 1fr);
+    }
+
+    .watermark-rail {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .watermark-rail span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.42em;
+      color: rgba(255, 255, 255, 0.16);
+    }
+
+    .outside-col {
+      display: grid;
+      grid-template-rows: 38px repeat(12, 36px) 36px;
+    }
+
+    .outside-cell {
+      position: relative;
+      border: 1.5px solid var(--felt-line);
+      border-right: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.04);
+      transition: background 130ms ease, box-shadow 130ms ease;
+    }
+    .outside-cell:hover {
+      background: var(--felt-hover);
+      box-shadow: inset 0 0 0 1.5px var(--gold);
+    }
+    .outside-cell.is-win-box {
+      background: rgba(250, 204, 21, 0.24);
+      box-shadow: inset 0 0 0 2px var(--gold-bright), 0 0 12px rgba(250, 204, 21, 0.35);
+    }
+
+    .v-label {
+      writing-mode: vertical-rl;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      color: var(--felt-text);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+    .v-label.dozen { font-size: 13.5px; }
+
+    .diamond-svg {
+      width: 20px;
+      height: 34px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Inside 3x12 + 0 + 2 TO 1 */
+    .inside-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: 38px repeat(12, 36px) 36px;
+    }
+
+    .grid-cell {
+      position: relative;
+      border: 1.5px solid var(--felt-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 130ms ease, box-shadow 130ms ease;
+    }
+
+    .grid-cell.zero-cell {
+      grid-column: 1 / span 3;
+      grid-row: 1;
+      border-radius: 16px 16px 0 0;
+      border-width: 2px;
+      border-color: var(--felt-line-strong);
+      background: linear-gradient(180deg, var(--oval-grn-top), var(--oval-grn-bot));
+    }
+
+    .grid-cell.is-highlight {
+      background: rgba(250, 204, 21, 0.28);
+      box-shadow: inset 0 0 0 2px var(--gold-bright);
+    }
+
+    .grid-cell.is-winner {
+      background: rgba(250, 204, 21, 0.34);
+      box-shadow: inset 0 0 0 2.5px var(--gold-bright), 0 0 16px rgba(250, 204, 21, 0.65);
+      z-index: 2;
+    }
+
+    .oval-pill {
+      width: 82%;
+      height: 26px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 900;
+      font-size: 16px;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+      position: relative;
+      pointer-events: none;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .oval-pill::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 7px;
+      right: 7px;
+      height: 40%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0));
+    }
+    .oval-red {
+      background: linear-gradient(180deg, var(--oval-red-top) 0%, var(--oval-red-mid) 62%, var(--oval-red-bot) 100%);
+      border: 1.5px solid var(--oval-red-rim);
+      box-shadow: inset 0 -2px 3px rgba(0,0,0,0.42), 0 2px 4px rgba(0,0,0,0.38);
+    }
+    .oval-black {
+      background: linear-gradient(180deg, var(--oval-blk-top) 0%, var(--oval-blk-mid) 62%, var(--oval-blk-bot) 100%);
+      border: 1.5px solid var(--oval-blk-rim);
+      box-shadow: inset 0 -2px 3px rgba(0,0,0,0.55), 0 2px 4px rgba(0,0,0,0.42);
+    }
+    .oval-green {
+      width: 60px;
+      height: 28px;
+      font-size: 20px;
+      background: linear-gradient(180deg, #1cb882 0%, #0d7a55 68%, #074e36 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.36);
+    }
+
+    .grid-cell.is-highlight .oval-pill,
+    .grid-cell.is-winner .oval-pill {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px #fff, 0 0 12px var(--gold-bright);
+    }
+
+    .winner-tag {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      background: var(--gold-bright);
+      color: #211500;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 0 4px;
+      border-radius: 999px;
+      z-index: 12;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.55);
+      pointer-events: none;
+    }
+
+    .col-2to1 {
+      grid-row: 14;
+      position: relative;
+      border: 1.5px solid var(--felt-line);
+      border-top-width: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--felt-text);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+      background: rgba(0, 0, 0, 0.05);
+      transition: background 130ms ease;
+    }
+    .col-2to1:hover { background: var(--felt-hover); box-shadow: inset 0 0 0 1.5px var(--gold); }
+    .col-2to1.is-win-box {
+      background: rgba(250, 204, 21, 0.24);
+      box-shadow: inset 0 0 0 2px var(--gold-bright);
+    }
+
+    /* Precision Hotspots for Splits, Streets, Trios, Corners, First Four, Six Lines */
+    .hotspot {
+      position: absolute;
+      z-index: 15;
+      cursor: pointer;
+    }
+    .hotspot:hover::before,
+    .hotspot:active::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.42);
+      border: 1px solid var(--gold-bright);
+      pointer-events: none;
+    }
+
+    .table-caption {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--felt-muted);
+      margin-top: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    /* =====================================================================
+       6. CASINO CHIPS (Authentic Reference Colors + High-Contrast Numerals)
+       ===================================================================== */
+    .chip-holder {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    .poker-chip {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 160ms ease, opacity 160ms ease, filter 160ms ease;
+      pointer-events: none;
+    }
+
+    .poker-chip .chip-core {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .poker-chip.len-3 { width: 26px; height: 26px; }
+    .poker-chip.len-3 .chip-core { width: 19px; height: 19px; font-size: 8.5px; }
+
+    .poker-chip.stack-base {
+      top: calc(50% + 2.5px);
+      opacity: 0.85;
+      filter: brightness(0.8);
+    }
+
+    /* Authentic Reference Photo Chip Palette:
+       1 = Lime-Green & Ivory, 2 = Sky-Blue, 5 = Amber-Orange, 10 = Orchid-Purple,
+       20+ = Magenta-Violet, 50+ = Crimson-Gold, 100+ = Obsidian-Gold */
+    .chip-style-1 {
+      background: repeating-conic-gradient(#8ed033 0deg 30deg, #f3f8ea 30deg 60deg);
+      border: 1.5px solid #538416;
+    }
+    .chip-style-1 .chip-core,
+    .chip-style-1 .sel-core { background: #f6fae9; color: #162e07; }
+
+    .chip-style-2 {
+      background: repeating-conic-gradient(#1e82e8 0deg 30deg, #eff6ff 30deg 60deg);
+      border: 1.5px solid #0e4a8c;
+    }
+    .chip-style-2 .chip-core,
+    .chip-style-2 .sel-core { background: #eef6ff; color: #0a2444; }
+
+    .chip-style-5 {
+      background: repeating-conic-gradient(#e8851a 0deg 30deg, #fff6eb 30deg 60deg);
+      border: 1.5px solid #964c07;
+    }
+    .chip-style-5 .chip-core,
+    .chip-style-5 .sel-core { background: #fff7ec; color: #472005; }
+
+    .chip-style-10 {
+      background: repeating-conic-gradient(#a754c9 0deg 30deg, #faf0ff 30deg 60deg);
+      border: 1.5px solid #6b2488;
+    }
+    .chip-style-10 .chip-core,
+    .chip-style-10 .sel-core { background: #faf0ff; color: #360c47; }
+
+    .chip-style-20 {
+      background: repeating-conic-gradient(#c73889 0deg 30deg, #fff0f8 30deg 60deg);
+      border: 1.5px solid #7d1751;
+    }
+    .chip-style-20 .chip-core { background: #fff0f8; color: #4a0a2e; }
+
+    .chip-style-50 {
+      background: repeating-conic-gradient(#c81e3a 0deg 30deg, #ffe58f 30deg 60deg);
+      border: 1.5px solid #7a0d20;
+    }
+    .chip-style-50 .chip-core { background: #fff5f6; color: #630a18; }
+
+    .chip-style-100 {
+      background: repeating-conic-gradient(#1f2630 0deg 30deg, #f3c446 30deg 60deg);
+      border: 1.5px solid #d4a428;
+    }
+    .chip-style-100 .chip-core { background: #141920; color: #ffe07a; }
+
+    /* Peek-numbers translucent mode */
+    .peek-mode .poker-chip {
+      opacity: 0.38;
+      transform: translate(-50%, -50%) scale(0.82);
+    }
+
+    /* Waiter mode: interactive clickable chips to inspect player contributions */
+    .mode-waiter .poker-chip.chip-top {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .mode-waiter .poker-chip.chip-top:hover {
+      transform: translate(-50%, -50%) scale(1.16);
+      z-index: 35;
+    }
+
+    /* Post-settlement visual emphasis */
+    .poker-chip.chip-win {
+      z-index: 30;
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 0 0 2px var(--gold-bright), 0 0 14px rgba(250, 204, 21, 0.9), 0 4px 10px rgba(0, 0, 0, 0.7);
+    }
+    .poker-chip.chip-lose {
+      opacity: 0.34;
+      filter: grayscale(0.68);
+      transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    .win-pay-tag {
+      position: absolute;
+      background: #0a3821;
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+      z-index: 40;
+      pointer-events: none;
+    }
+    .win-pay-tag.tag-right { left: calc(100% + 3px); top: 50%; transform: translateY(-50%); }
+    .win-pay-tag.tag-left { right: calc(100% + 3px); top: 50%; transform: translateY(-50%); }
+    .win-pay-tag.tag-top { bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); }
+
+    /* =====================================================================
+       7. RIGHT CONTROL COLUMN (Headline, Wheel + Call Arcs, Chips, Arcade Btns)
+       ===================================================================== */
+    .right-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+      min-width: 0;
+    }
+
+    .place-bets-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #f0fcf6;
+      text-align: center;
+      line-height: 1.15;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.58);
+      margin: 0;
+    }
+
+    .wheel-stage {
+      width: 100%;
+      max-width: 210px;
+      aspect-ratio: 1;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.58));
+    }
+
+    .arc-btn {
+      cursor: pointer;
+      transition: filter 130ms ease, transform 120ms ease;
+      transform-origin: 110px 120px;
+    }
+    .arc-btn:hover { filter: brightness(1.14); }
+    .arc-btn:active { filter: brightness(0.95); }
+
+    .wheel-seg {
+      cursor: pointer;
+      transition: filter 120ms ease;
+    }
+    .wheel-seg:hover { filter: brightness(1.28); }
+    .wheel-seg.is-flash { filter: brightness(1.65) drop-shadow(0 0 6px #fde047); }
+
+    /* Select a Chip Value (2x2 authentic grid) */
+    .chip-rack-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .rack-caption {
+      font-family: Georgia, serif;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      color: var(--felt-text);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .chip-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 48px);
+      gap: 10px 14px;
+      justify-content: center;
+    }
+
+    .selector-chip {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.62);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .selector-chip .sel-core {
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+    }
+    .selector-chip:hover { transform: translateY(-1px); }
+    .selector-chip.active {
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px #ffffff, 0 0 18px var(--gold-bright), 0 6px 14px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Classic Red UNDO & Blue CLEAR Orbs */
+    .arcade-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 2px;
+    }
+
+    .arcade-orb {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid #e2ebf2;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.62),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 7px rgba(0, 0, 0, 0.42);
+      transition: transform 120ms ease, filter 140ms ease;
+    }
+    .arcade-orb:hover { filter: brightness(1.09); }
+    .arcade-orb:active { transform: scale(0.93); }
+    .orb-red { background: radial-gradient(circle at 35% 28%, #f87171, #dc2626 56%, #7f1d1d 100%); }
+    .orb-blue { background: radial-gradient(circle at 35% 28%, #7aa5ff, #3664e6 56%, #1c3a94 100%); }
+
+    /* Generate Slip Gold CTA */
+    .btn-gen-slip {
+      width: 100%;
+      border: 1.5px solid #fff3b0;
+      background: linear-gradient(180deg, #ffe270 0%, #eab308 58%, #ca8a04 100%);
+      color: #1c1302;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+      transition: transform 120ms ease, filter 140ms ease;
+    }
+    .btn-gen-slip:hover { filter: brightness(1.06); }
+    .btn-gen-slip:active { transform: scale(0.97); }
+
+    /* Waiter Right-Side Inspector Card */
+    .waiter-inspector-card {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.46);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 11px;
+      color: var(--felt-text);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .waiter-inspector-title {
+      font-weight: 900;
+      color: var(--gold-bright);
+      font-size: 11.5px;
+    }
+    .waiter-inspector-body {
+      color: var(--felt-muted);
+      line-height: 1.45;
+    }
+    .waiter-contrib-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+    }
+    .waiter-contrib-row:last-child { border-bottom: none; }
+
+    /* =====================================================================
+       8. BOTTOM MAHOGANY & METALLIC LCD STATUS BAR (1:1 Reference Photo)
+       ===================================================================== */
+    .mahogany-bar {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 54%, var(--wood-bot) 100%);
+      border-top: 3px solid var(--wood-trim);
+      padding: 8px 9px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1.05fr) minmax(0, 0.88fr) minmax(0, 1.05fr);
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .rate-box-group {
+      display: flex;
+      align-items: stretch;
+      gap: 5px;
+    }
+
+    .rm-rate-badge {
+      background: linear-gradient(180deg, #3da6ff 0%, #1570d4 55%, #0c4891 100%);
+      border: 2px solid #b5dcff;
+      border-radius: 9px;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+      min-width: 66px;
+    }
+    .rm-rate-k { font-size: 8.5px; font-weight: 800; color: #e6f4ff; line-height: 1; }
+    .rm-rate-v { font-size: 17px; font-weight: 900; color: #ffffff; line-height: 1.1; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+
+    .info-orb {
+      width: 30px;
+      border-radius: 9px;
+      border: 2px solid #a8d5ff;
+      background: linear-gradient(180deg, #3292eb 0%, #145ab0 100%);
+      color: #ffffff;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42);
+    }
+    .info-orb:active { transform: scale(0.94); }
+
+    .lcd-box {
+      background: var(--lcd-bg);
+      border: 2px solid var(--lcd-border);
+      border-radius: 9px;
+      padding: 4px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.35);
+      min-width: 0;
+    }
+
+    .lcd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
+    }
+    .lcd-rm {
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 9.5px;
+    }
+
+    .lcd-val {
+      font-size: 19px;
+      font-weight: 900;
+      color: #ffffff;
+      text-align: right;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lcd-val.gold-msg {
+      color: var(--gold-bright);
+      font-size: 14px;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+    .lcd-val.win-glow { color: var(--win-green); }
+
+    /* =====================================================================
+       9. WAITER BOTTOM PANELS (0-36 Settle Pad, Payout Sheet, Slips Ledger)
+       ===================================================================== */
+    .waiter-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-card {
+      background: var(--chrome-card);
+      border: 1px solid var(--chrome-border);
+      border-radius: 15px;
+      padding: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .panel-card.payout-highlight {
+      border: 1.5px solid rgba(74, 222, 128, 0.58);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--chrome-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 140ms ease, transform 110ms ease;
+    }
+    .btn-sm:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-sm:active { transform: scale(0.96); }
+    .btn-sm.sky { background: linear-gradient(180deg, #0ea5e9, #0284c7); border-color: #7dd3fc; }
+    .btn-sm.emerald { background: linear-gradient(180deg, #16a34a, #15803d); border-color: #86efac; }
+    .btn-sm.danger { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+
+    /* 0-36 Winning Number Pad */
+    .win-pad-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .pad-num-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 7px 0;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 110ms ease, box-shadow 130ms ease;
+    }
+    .pad-num-btn:active { transform: scale(0.92); }
+    .pad-num-btn.is-green { background: linear-gradient(180deg, #149669, #0a6847); }
+    .pad-num-btn.is-red { background: linear-gradient(180deg, #e02424, #9b1010); }
+    .pad-num-btn.is-black { background: linear-gradient(180deg, #2d343e, #10141a); }
+    .pad-num-btn.is-active {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px var(--gold-bright), 0 0 12px rgba(250, 204, 21, 0.7);
+      transform: scale(1.08);
+      z-index: 2;
+    }
+
+    /* Payout & Slip Rows */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .payout-row {
+      background: rgba(0, 0, 0, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .payout-row.is-winner-row {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .slip-row {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty-hint {
+      text-align: center;
+      color: var(--felt-muted);
+      padding: 14px 8px;
+      font-size: 12px;
+    }
+
+    /* =====================================================================
+       10. MODALS & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    body[data-app-role="waiter"] #pin-unlock-modal {
+      background: rgba(2, 12, 9, 0.96);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--chrome-card);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin: 0;
+    }
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .qr-white-frame {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .code-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--chrome-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #6ee7b7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .scanner-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--chrome-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scanner-frame video { width: 100%; height: 100%; object-fit: cover; }
+    .scanner-reticle {
+      position: absolute;
+      inset: 28px;
+      border: 2.5px solid var(--gold-bright);
+      border-radius: 14px;
+      pointer-events: none;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.48);
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 200;
+      background: rgba(6, 28, 20, 0.96);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .rules-table th, .rules-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+    }
+    .rules-table th { color: var(--felt-muted); font-size: 11px; }
+
+    /* =====================================================================
+       11. MOBILE RESPONSIVE PRECISION (360px - 520px)
+       ===================================================================== */
+    @media (max-width: 480px) {
+      .app-wrap { padding: 5px 5px 28px; }
+      .felt-surface { padding: 8px 6px 6px; }
+      .felt-main-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(136px, 0.85fr);
+        gap: 6px;
+      }
+      .table-grid-shell {
+        grid-template-columns: 28px 28px minmax(0, 1fr);
+      }
+      .watermark-rail { display: none; }
+      .outside-col, .inside-grid {
+        grid-template-rows: 34px repeat(12, 33px) 33px;
+      }
+      .oval-pill { width: 86%; height: 24px; font-size: 14px; }
+      .oval-green { width: 48px; height: 25px; font-size: 17px; }
+      .v-label { font-size: 10.5px; }
+      .v-label.dozen { font-size: 11.5px; }
+      .diamond-svg { width: 16px; height: 28px; }
+      .col-2to1 { font-size: 10.5px; }
+      .place-bets-title { font-size: 13px; }
+      .chip-grid-2x2 { grid-template-columns: repeat(2, 42px); gap: 8px 10px; }
+      .selector-chip { width: 42px; height: 42px; }
+      .selector-chip .sel-core { width: 27px; height: 27px; font-size: 13px; }
+      .arcade-orb { width: 52px; height: 52px; font-size: 11px; }
+      .arcade-row { gap: 8px; }
+      .win-oval { width: 88px; height: 44px; }
+      .win-oval-num { font-size: 22px; }
+      .mahogany-bar {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .rate-box-group { grid-column: 1 / -1; justify-content: space-between; }
+      .rm-rate-badge { flex: 1; }
+      .lcd-val { font-size: 17px; }
+      .poker-chip { width: 21px; height: 21px; }
+      .poker-chip .chip-core { width: 15px; height: 15px; font-size: 9px; }
+      .win-pad-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body data-app-role="player">
+  <div class="app-wrap">
+
+    <!-- ===================================================================== -->
+    <!-- 顶部栏：玩家/服务员双模式切换 + 3套配色主题 + 透视号码                 -->
+    <!-- ===================================================================== -->
+    <header class="top-bar">
+      <div class="top-row">
+        <!-- 玩家端身份与额度 -->
+        <div id="top-client-identity" class="identity-group">
+          <span class="id-label">客户:</span>
+          <input id="client-name-input" type="text" value="A01 强哥" class="client-input" aria-label="客户名称" />
+          <button id="btn-open-topup" type="button" class="btn-chip-sm">调整额度</button>
+        </div>
+
+        <!-- 玩家专用标识 -->
+        <span class="round-badge" style="color:var(--win-green);border-color:rgba(74,222,128,0.45);">玩家专用版</span>
+      </div>
+
+      <!-- 画面配色与透视控制栏 -->
+      <div class="visual-strip">
+        <div class="theme-pills" role="group" aria-label="画面配色主题">
+          <button class="theme-btn active" data-theme-set="classic" type="button">
+            <span class="swatch" style="background:#129067"></span>经典原机绿
+          </button>
+          <button class="theme-btn" data-theme-set="royal" type="button">
+            <span class="swatch" style="background:#0c624e"></span>尊爵深翠
+          </button>
+          <button class="theme-btn" data-theme-set="midnight" type="button">
+            <span class="swatch" style="background:#18273a"></span>深夜高对比
+          </button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-peek-nums" type="button" class="peek-btn" title="半透明显示筹码，方便看清底下号码">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            透视号码
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1:1 复刻无缝翡翠绿轮盘机台（玩家下注桌 & 服务员合并总桌共用）          -->
+    <!-- ===================================================================== -->
+    <main id="casino-cabinet" class="casino-cabinet">
+      <div class="felt-surface">
+
+        <!-- 眉栏：左上奶金赔率牌 + 中部动态提示/合单横幅 + 右上立体红黑绿开奖椭圆 -->
+        <div class="felt-header">
+          <div id="payout-card-trigger" class="payout-card" role="button" tabindex="0" title="点击查看完整含本赔率说明">
+            <div class="payout-card-row"><span class="pc-k">SPLIT</span><span class="pc-v">18</span><span class="pc-k">COLUMN</span><span class="pc-v">3</span></div>
+            <div class="payout-card-row"><span class="pc-k">STREET</span><span class="pc-v">12</span><span class="pc-k">DOZEN</span><span class="pc-v">3</span></div>
+            <div class="payout-card-row"><span class="pc-k">TRIO</span><span class="pc-v">12</span><span class="pc-k">RED/BLK</span><span class="pc-v">2</span></div>
+            <div class="payout-card-row"><span class="pc-k">CORNER</span><span class="pc-v">9</span><span class="pc-k">EVEN/ODD</span><span class="pc-v">2</span></div>
+            <div class="payout-card-row"><span class="pc-k">1ST FOUR</span><span class="pc-v">9</span><span class="pc-k">LOW/HIGH</span><span class="pc-v">2</span></div>
+          </div>
+
+          <div class="felt-center-banner">
+            <div id="spot-tip-pill" class="spot-tip-pill">
+              <strong>1粒 = RM2</strong> · 点号码/边线/交点落码
+            </div>
+          </div>
+
+          <div id="marquee-win-oval" class="win-oval is-black" title="当前/上局开奖号码">
+            <span id="marquee-win-num" class="win-oval-num">11</span>
+            <span id="marquee-win-meta" class="win-oval-meta">黑 · 单 · 小</span>
+          </div>
+        </div>
+
+        <!-- 主台面：左侧 1:1 轮盘赌桌 + 右侧轮盘弧形注/筹码/UNDO-CLEAR -->
+        <div class="felt-main-grid">
+
+          <!-- 左侧赌桌 -->
+          <div class="table-side">
+            <div class="table-grid-shell">
+              <div class="watermark-rail" aria-hidden="true"><span>ROULETTE</span></div>
+
+              <!-- 最左外围：1-18 / EVEN / 红菱 / 黑菱 / ODD / 19-36 -->
+              <div class="outside-col">
+                <div></div>
+                <div class="outside-cell" data-spot="outside-low" style="grid-row: 2 / span 2;">
+                  <span class="v-label">1 - 18</span>
+                  <div id="chip-holder-outside-low" class="chip-holder"></div>
+                </div>
+                <div class="outside-cell" data-spot="outside-even" style="grid-row: 4 / span 2;">
+                  <span class="v-label">EVEN</span>
+                  <div id="chip-holder-outside-even" class="chip-holder"></div>
+                </div>
+                <div class="outside-cell" data-spot="outside-red" style="grid-row: 6 / span 2;" aria-label="红色 RED">
+                  <svg class="diamond-svg" viewBox="0 0 28 48">
+                    <polygon points="14,2 26,24 14,46 2,24" fill="#df1c1c" stroke="#ffd8d8" stroke-width="1.6"/>
+                  </svg>
+                  <div id="chip-holder-outside-red" class="chip-holder"></div>
+                </div>
+                <div class="outside-cell" data-spot="outside-black" style="grid-row: 8 / span 2;" aria-label="黑色 BLACK">
+                  <svg class="diamond-svg" viewBox="0 0 28 48">
+                    <polygon points="14,2 26,24 14,46 2,24" fill="#171b20" stroke="#cbd5e1" stroke-width="1.6"/>
+                  </svg>
+                  <div id="chip-holder-outside-black" class="chip-holder"></div>
+                </div>
+                <div class="outside-cell" data-spot="outside-odd" style="grid-row: 10 / span 2;">
+                  <span class="v-label">ODD</span>
+                  <div id="chip-holder-outside-odd" class="chip-holder"></div>
+                </div>
+                <div class="outside-cell" data-spot="outside-high" style="grid-row: 12 / span 2;">
+                  <span class="v-label">19 - 36</span>
+                  <div id="chip-holder-outside-high" class="chip-holder"></div>
+                </div>
+                <div></div>
+              </div>
+
+              <!-- 三打列：1ST 12 / 2ND 12 / 3RD 12 -->
+              <div class="outside-col">
+                <div></div>
+                <div class="outside-cell" data-spot="dozen-1" style="grid-row: 2 / span 4;">
+                  <span class="v-label dozen">1ST 12</span>
+                  <div id="chip-holder-dozen-1" class="chip-holder"></div>
+                </div>
+                <div class="outside-cell" data-spot="dozen-2" style="grid-row: 6 / span 4;">
+                  <span class="v-label dozen">2ND 12</span>
+                  <div id="chip-holder-dozen-2" class="chip-holder"></div>
+                </div>
+                <div class="outside-cell" data-spot="dozen-3" style="grid-row: 10 / span 4;">
+                  <span class="v-label dozen">3RD 12</span>
+                  <div id="chip-holder-dozen-3" class="chip-holder"></div>
+                </div>
+                <div></div>
+              </div>
+
+              <!-- 主数字区：0 + 1..36 + 2 TO 1 -->
+              <div id="inside-grid" class="inside-grid"></div>
+            </div>
+
+            <div class="table-caption" id="table-status-caption">Game Ready · 1粒 = RM2</div>
+          </div>
+
+          <!-- 右侧：PLACE YOUR BETS + 弧形赛道注/SVG轮盘 + 筹码 + UNDO/CLEAR -->
+          <aside class="right-side">
+            <h2 id="place-bets-title" class="place-bets-title">PLACE<br>YOUR BETS</h2>
+
+            <!-- 圆形轮盘 + 顶部三枚弧形红色按钮 -->
+            <div class="wheel-stage">
+              <svg id="wheel-svg" viewBox="0 0 220 228" class="wheel-svg" aria-label="欧式轮盘邻居注与法式赛道注">
+                <defs>
+                  <linearGradient id="redArcGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f24b4b"/>
+                    <stop offset="52%" stop-color="#c41919"/>
+                    <stop offset="100%" stop-color="#7d0b0b"/>
+                  </linearGradient>
+                  <radialGradient id="wheelCenterCream" cx="50%" cy="28%" r="70%">
+                    <stop offset="0%" stop-color="#f7efe0"/>
+                    <stop offset="60%" stop-color="#dccda8"/>
+                    <stop offset="100%" stop-color="#b49e72"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- 左弧: GRAND SERIES (零边 9粒) -->
+                <g class="arc-btn" data-call="voisins">
+                  <path d="M 18 76 A 98 98 0 0 1 74 22 L 85 41 A 77 77 0 0 0 38 85 Z"
+                        fill="url(#redArcGrad)" stroke="#fae29c" stroke-width="1.6"/>
+                  <text x="51" y="55" fill="#fff" font-size="6.9" font-weight="900" text-anchor="middle" transform="rotate(-38 51 55)">GRAND SERIES</text>
+                </g>
+
+                <!-- 中弧: ORPHELINS (肚子边 5粒) -->
+                <g class="arc-btn" data-call="orphelins">
+                  <path d="M 79 20 A 98 98 0 0 1 141 20 L 132 39 A 77 77 0 0 0 88 39 Z"
+                        fill="url(#redArcGrad)" stroke="#fae29c" stroke-width="1.6"/>
+                  <text x="110" y="30" fill="#fff" font-size="7.1" font-weight="900" text-anchor="middle">ORPHELINS</text>
+                </g>
+
+                <!-- 右弧: TIERS (五边 6粒) -->
+                <g class="arc-btn" data-call="tiers">
+                  <path d="M 146 22 A 98 98 0 0 1 202 76 L 182 85 A 77 77 0 0 0 135 41 Z"
+                        fill="url(#redArcGrad)" stroke="#fae29c" stroke-width="1.6"/>
+                  <text x="169" y="55" fill="#fff" font-size="7.4" font-weight="900" text-anchor="middle" transform="rotate(38 169 55)">TIERS</text>
+                </g>
+
+                <!-- 轮盘木纹金圈 -->
+                <circle cx="110" cy="126" r="80" fill="#321b0c" stroke="#ecc461" stroke-width="2.6"/>
+                <circle cx="110" cy="126" r="76" fill="#140d08"/>
+
+                <!-- 动态生成的 37 个扇区 + 黄色邻号高亮弧 -->
+                <g id="svg-wheel-segments"></g>
+                <g id="svg-wheel-neighbor-arc" pointer-events="none"></g>
+
+                <!-- 中心 BET NEIGHBORS OF [N] 徽章（还原照片中心红底白字样式） -->
+                <circle cx="110" cy="126" r="46" fill="url(#wheelCenterCream)" stroke="#d4a64a" stroke-width="2"/>
+                <text x="110" y="106" fill="#382810" font-size="7.8" font-weight="900" text-anchor="middle" letter-spacing="0.3">BET</text>
+                <text x="110" y="116" fill="#382810" font-size="7.8" font-weight="900" text-anchor="middle" letter-spacing="0.2">NEIGHBORS OF</text>
+                <rect id="wheel-center-pill" x="80" y="122" width="60" height="27" rx="13.5" fill="#c81212" stroke="#ffffff" stroke-width="1.4"/>
+                <text id="wheel-center-num" x="110" y="140.5" fill="#ffffff" font-family="Georgia, serif" font-size="18" font-weight="900" text-anchor="middle">25</text>
+                <text x="110" y="160" fill="#543e18" font-size="6.8" font-weight="800" text-anchor="middle">点外圈号码压5邻号</text>
+              </svg>
+            </div>
+
+            <!-- 玩家端：筹码面额选择器 (1, 2, 5, 10 — 1:1 照片四色) -->
+            <div id="client-chip-controls" class="chip-rack-section">
+              <div class="rack-caption">SELECT A CHIP VALUE</div>
+              <div class="chip-grid-2x2">
+                <button type="button" class="selector-chip chip-style-1 active" data-chip="1" title="1粒 = RM2"><span class="sel-core">1</span></button>
+                <button type="button" class="selector-chip chip-style-2" data-chip="2" title="2粒 = RM4"><span class="sel-core">2</span></button>
+                <button type="button" class="selector-chip chip-style-5" data-chip="5" title="5粒 = RM10"><span class="sel-core">5</span></button>
+                <button type="button" class="selector-chip chip-style-10" data-chip="10" title="10粒 = RM20"><span class="sel-core">10</span></button>
+              </div>
+            </div>
+
+            <!-- 玩家端：红色 UNDO & 蓝色 CLEAR 街机圆钮 -->
+            <div id="client-arcade-buttons" class="arcade-row">
+              <button id="btn-undo" type="button" class="arcade-orb orb-red">
+                <span>UNDO</span>
+                <span style="font-size:9px;opacity:0.88;">倒退</span>
+              </button>
+              <button id="btn-clear" type="button" class="arcade-orb orb-blue">
+                <span>CLEAR</span>
+                <span style="font-size:9px;opacity:0.88;">清空</span>
+              </button>
+            </div>
+
+            <!-- 玩家端：生成注单码 / 离线二维码 -->
+            <button id="btn-generate-slip" type="button" class="btn-gen-slip">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3"/></svg>
+              生成注单码 / 二维码
+            </button>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 底部红木金边 + 金属 LCD 状态栏 -->
+      <footer class="mahogany-bar" aria-label="机台余额与下注状态栏">
+        <div class="rate-box-group">
+          <div class="rm-rate-badge">
+            <span class="rm-rate-k">1 CREDIT =</span>
+            <span class="rm-rate-v">RM2</span>
+          </div>
+          <button id="btn-open-info" type="button" class="info-orb" aria-label="赔率与规则说明">i</button>
+        </div>
+
+        <div class="lcd-box">
+          <div class="lcd-top">
+            <span>CREDITS</span>
+            <span id="led-credits-rm" class="lcd-rm">RM2,000.00</span>
+          </div>
+          <div id="led-credits-val" class="lcd-val">1000</div>
+        </div>
+
+        <div class="lcd-box">
+          <div class="lcd-top">
+            <span>BET</span>
+            <span id="led-bet-rm" class="lcd-rm">RM0.00</span>
+          </div>
+          <div id="led-bet-val" class="lcd-val">0</div>
+        </div>
+
+        <div class="lcd-box">
+          <div class="lcd-top">
+            <span id="led-win-label">WIN</span>
+            <span id="led-win-rm" class="lcd-rm">—</span>
+          </div>
+          <div id="led-win-status" class="lcd-val gold-msg">GOOD LUCK!</div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 弹窗 1：玩家端离线二维码 & 短代码                                      -->
+  <!-- ===================================================================== -->
+  <div id="player-slip-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head">
+        <h3 class="modal-title">本局注单凭证（纯离线零费用）</h3>
+        <button type="button" class="modal-close" data-close="player-slip-modal">✕</button>
+      </div>
+      <div style="background:rgba(0,0,0,0.42);border-radius:10px;padding:8px;font-size:12px;">
+        <div>玩家：<strong id="modal-slip-player" style="color:var(--gold-bright);"></strong></div>
+        <div>总下注：<strong id="modal-slip-total" style="color:var(--win-green);"></strong></div>
+      </div>
+      <div class="qr-white-frame">
+        <div id="qr-code-container"></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--felt-muted);">亮给服务员扫码收单，或复制/转发下方短代码给服务员：</div>
+      <div style="display:flex;gap:6px;">
+        <input id="slip-short-code" type="text" readonly class="code-input" />
+        <button id="btn-copy-slip" type="button" class="btn-sm emerald" style="flex-shrink:0;">复制代码</button>
+      </div>
+      <button id="btn-share-slip" type="button" class="btn-sm sky" style="justify-content:center;padding:9px;width:100%;">
+        转发注单给服务员（微信 / WhatsApp）
+      </button>
+    </div>
+  </div>
+  <!-- ===================================================================== -->
+  <!-- 弹窗 4：玩家端调整额度                                                 -->
+  <!-- ===================================================================== -->
+  <div id="client-topup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" style="color:var(--win-green);">调整当前记账粒数 (1粒 = RM2)</h3>
+        <button type="button" class="modal-close" data-close="client-topup-modal">✕</button>
+      </div>
+      <input id="topup-credits-input" type="number" min="0" step="1" value="1000" class="code-input" style="font-size:16px;font-weight:900;color:#fff;" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sm" data-close="client-topup-modal" style="flex:1;justify-content:center;padding:8px;">取消</button>
+        <button id="btn-confirm-topup" type="button" class="btn-sm emerald" style="flex:1;justify-content:center;padding:8px;">确认设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 弹窗 5：完整赔率说明                                                   -->
+  <!-- ===================================================================== -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">机台含本赔率表 (1 CREDIT = RM2)</h3>
+        <button type="button" class="modal-close" data-close="info-modal">✕</button>
+      </div>
+      <table class="rules-table">
+        <thead>
+          <tr><th>下注类型</th><th>覆盖号码</th><th style="text-align:right;">含本倍数</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>单号 Straight</td><td>1 个号码 (0–36)</td><td style="text-align:right;color:var(--gold-bright);font-weight:900;">36×</td></tr>
+          <tr><td>分注 Split</td><td>相邻 2 号（含 0/1/2/3）</td><td style="text-align:right;color:var(--gold-bright);font-weight:900;">18×</td></tr>
+          <tr><td>街注 Street / 三注 Trio</td><td>3 号（行或 0-1-2 / 0-2-3）</td><td style="text-align:right;color:var(--gold-bright);font-weight:900;">12×</td></tr>
+          <tr><td>角注 Corner / 前四 1st Four</td><td>4 号（交点或 0-1-2-3）</td><td style="text-align:right;color:var(--gold-bright);font-weight:900;">9×</td></tr>
+          <tr><td>六线 Six Line</td><td>相邻两行共 6 号</td><td style="text-align:right;color:var(--gold-bright);font-weight:900;">6×</td></tr>
+          <tr><td>打 Dozen / 列 Column</td><td>12 个号码</td><td style="text-align:right;color:var(--gold-bright);font-weight:900;">3×</td></tr>
+          <tr><td>红黑 / 单双 / 大小</td><td>18 个号码（开 0 不中）</td><td style="text-align:right;color:var(--gold-bright);font-weight:900;">2×</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:11.5px;color:var(--felt-muted);line-height:1.55;">
+        • <strong>零边 (Grand Series)</strong>：9粒 · <strong>五边 (Tiers)</strong>：6粒 · <strong>肚子边 (Orphelins)</strong>：5粒 · <strong>轮盘邻号</strong>：中心号±2共5粒。<br>
+        • 点击【生成注单码 / 二维码】后，可直接亮码给服务员扫一扫，或点击转发按钮发送到微信 / WhatsApp。
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. BUILT-IN ZERO-DEPENDENCY ISO/IEC 18004 QR CODE ENCODER (V1-V12, M)
+            100% Pure Offline SVG QR — Works without any external CDN!
+         ===================================================================== */
+      const OfflineQR = (() => {
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x; LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+        const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+        function rsRemainder(data, ecLen) {
+          let gen = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(gen.length + 1).fill(0);
+            for (let j = 0; j < gen.length; j++) {
+              next[j] ^= gen[j];
+              next[j + 1] ^= gfMul(gen[j], EXP[i]);
+            }
+            gen = next;
+          }
+          const res = new Uint8Array(ecLen);
+          for (let i = 0; i < data.length; i++) {
+            const f = data[i] ^ res[0];
+            for (let j = 0; j < ecLen - 1; j++) res[j] = res[j + 1];
+            res[ecLen - 1] = 0;
+            for (let j = 0; j < ecLen; j++) res[j] ^= gfMul(gen[j + 1], f);
+          }
+          return res;
+        }
+
+        const VERSIONS_M = {
+          1:  [16,  10, 1, 16, 0,  0, []],
+          2:  [28,  16, 1, 28, 0,  0, [6, 18]],
+          3:  [44,  26, 1, 44, 0,  0, [6, 22]],
+          4:  [64,  18, 2, 32, 0,  0, [6, 26]],
+          5:  [86,  24, 2, 43, 0,  0, [6, 30]],
+          6:  [108, 16, 4, 27, 0,  0, [6, 34]],
+          7:  [124, 18, 4, 31, 0,  0, [6, 22, 38]],
+          8:  [154, 22, 2, 38, 2, 39, [6, 24, 42]],
+          9:  [182, 22, 3, 36, 2, 37, [6, 26, 46]],
+          10: [216, 26, 4, 43, 1, 44, [6, 28, 50]],
+          11: [254, 30, 1, 50, 4, 51, [6, 30, 54]],
+          12: [290, 22, 6, 36, 2, 37, [6, 32, 58]]
+        };
+        const VERSION_INFO = { 7: 0x07C94, 8: 0x085BC, 9: 0x09A99, 10: 0x0A4D3, 11: 0x0BBF6, 12: 0x0C762 };
+        const FORMAT_M = [0x5412, 0x5125, 0x5E7C, 0x5B4B, 0x45F9, 0x40CE, 0x4F97, 0x4AA0];
+
+        function toSVG(text, px = 196) {
+          const bytes = new TextEncoder().encode(text);
+          let ver = 1;
+          for (; ver <= 12; ver++) {
+            const cap = VERSIONS_M[ver][0];
+            const hdr = 4 + (ver <= 9 ? 8 : 16);
+            if (Math.ceil((hdr + bytes.length * 8) / 8) <= cap) break;
+          }
+          if (ver > 12) return null;
+
+          const [totalData, ecLen, g1B, g1D, g2B, g2D, aligns] = VERSIONS_M[ver];
+          const bits = [];
+          const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+          push(0b0100, 4);
+          push(bytes.length, ver <= 9 ? 8 : 16);
+          for (const b of bytes) push(b, 8);
+          const maxBits = totalData * 8;
+          for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCW = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let v = 0;
+            for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+            dataCW.push(v);
+          }
+          const pads = [0xEC, 0x11];
+          for (let pi = 0; dataCW.length < totalData; pi++) dataCW.push(pads[pi & 1]);
+
+          const blocks = [], eccs = [];
+          let pos = 0;
+          for (let i = 0; i < g1B; i++) { const b = dataCW.slice(pos, pos + g1D); pos += g1D; blocks.push(b); eccs.push(rsRemainder(b, ecLen)); }
+          for (let i = 0; i < g2B; i++) { const b = dataCW.slice(pos, pos + g2D); pos += g2D; blocks.push(b); eccs.push(rsRemainder(b, ecLen)); }
+
+          const finalCW = [];
+          const maxDLen = Math.max(g1D, g2D);
+          for (let i = 0; i < maxDLen; i++) for (const b of blocks) if (i < b.length) finalCW.push(b[i]);
+          for (let i = 0; i < ecLen; i++) for (const e of eccs) finalCW.push(e[i]);
+
+          const size = ver * 4 + 17;
+          const mat = Array.from({ length: size }, () => new Int8Array(size));
+          const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+          const setMod = (r, c, dark) => {
+            if (r < 0 || c < 0 || r >= size || c >= size) return;
+            mat[r][c] = dark ? 1 : -1; isFunc[r][c] = 1;
+          };
+          const drawFinder = (r0, c0) => {
+            for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+              const inB = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const d = inB && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setMod(r0 + dr, c0 + dc, d);
+            }
+          };
+          drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+          for (let i = 8; i < size - 8; i++) { setMod(6, i, i % 2 === 0); setMod(i, 6, i % 2 === 0); }
+          for (const r of aligns) for (const c of aligns) {
+            if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+            for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+          }
+          for (let i = 0; i <= 8; i++) { if (!isFunc[8][i]) setMod(8, i, false); if (!isFunc[i][8]) setMod(i, 8, false); }
+          for (let i = 0; i < 8; i++) { setMod(8, size - 1 - i, false); setMod(size - 1 - i, 8, false); }
+          setMod(size - 8, 8, true);
+          if (ver >= 7) {
+            const vi = VERSION_INFO[ver];
+            for (let i = 0; i < 18; i++) {
+              const bit = ((vi >> i) & 1) === 1;
+              const a = Math.floor(i / 3), b = size - 11 + (i % 3);
+              setMod(a, b, bit); setMod(b, a, bit);
+            }
+          }
+
+          let bitIdx = 0, up = true;
+          const totalBits = finalCW.length * 8;
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (let v = 0; v < size; v++) {
+              const r = up ? size - 1 - v : v;
+              for (let j = 0; j < 2; j++) {
+                const c = right - j;
+                if (!isFunc[r][c]) {
+                  const dark = bitIdx < totalBits ? (((finalCW[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) === 1) : false;
+                  mat[r][c] = dark ? 1 : -1;
+                  bitIdx++;
+                }
+              }
+            }
+            up = !up;
+          }
+
+          const masks = [
+            (r, c) => (r + c) % 2 === 0,
+            (r, c) => r % 2 === 0,
+            (r, c) => c % 3 === 0,
+            (r, c) => (r + c) % 3 === 0,
+            (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+            (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+            (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+            (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+          ];
+
+          const applyFmt = (g, m) => {
+            const f = FORMAT_M[m];
+            for (let i = 0; i <= 5; i++) g[8][i] = ((f >> (14 - i)) & 1) ? 1 : -1;
+            g[8][7] = ((f >> 8) & 1) ? 1 : -1; g[8][8] = ((f >> 7) & 1) ? 1 : -1; g[7][8] = ((f >> 6) & 1) ? 1 : -1;
+            for (let i = 0; i <= 5; i++) g[5 - i][8] = ((f >> (5 - i)) & 1) ? 1 : -1;
+            for (let i = 0; i < 7; i++) g[size - 1 - i][8] = ((f >> (14 - i)) & 1) ? 1 : -1;
+            for (let i = 0; i < 8; i++) g[8][size - 8 + i] = ((f >> (7 - i)) & 1) ? 1 : -1;
+          };
+
+          let bestScore = Infinity, bestGrid = null;
+          for (let m = 0; m < 8; m++) {
+            const g = mat.map((row, r) => {
+              const cp = new Int8Array(row);
+              for (let c = 0; c < size; c++) if (!isFunc[r][c] && masks[m](r, c)) cp[c] = -cp[c];
+              return cp;
+            });
+            applyFmt(g, m);
+            let pen = 0, dark = 0;
+            for (let r = 0; r < size; r++) {
+              let rr = 1, rc = 1;
+              for (let c = 0; c < size; c++) {
+                if (g[r][c] === 1) dark++;
+                if (c > 0) {
+                  if (g[r][c] === g[r][c - 1]) rr++; else { if (rr >= 5) pen += rr - 2; rr = 1; }
+                  if (g[c][r] === g[c - 1][r]) rc++; else { if (rc >= 5) pen += rc - 2; rc = 1; }
+                }
+                if (r < size - 1 && c < size - 1) {
+                  const v = g[r][c];
+                  if (v === g[r][c + 1] && v === g[r + 1][c] && v === g[r + 1][c + 1]) pen += 3;
+                }
+              }
+              if (rr >= 5) pen += rr - 2;
+              if (rc >= 5) pen += rc - 2;
+            }
+            pen += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+            if (pen < bestScore) { bestScore = pen; bestGrid = g; }
+          }
+
+          const quiet = 4, full = size + quiet * 2;
+          let path = '';
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (bestGrid[r][c] === 1) path += `M${c + quiet},${r + quiet}h1v1h-1z`;
+            }
+          }
+          return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${full} ${full}" shape-rendering="crispEdges"><rect width="${full}" height="${full}" fill="#ffffff"/><path d="${path}" fill="#000000"/></svg>`;
+        }
+
+        return { toSVG };
+      })();
+
+      /* =====================================================================
+         2. CORE ROULETTE MATH & PAYOUT RULES (1 CREDIT = RM2, Integer Credits)
+         ===================================================================== */
+      const RM_PER_CREDIT = 2;
+      const WHEEL_NUMBERS = [
+        0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+        5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+      ];
+      const RED_SET = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+
+      const CALL_TO_SPOTS = {
+        voisins: {
+          name: 'GRAND SERIES (零边)',
+          creditsPerUnit: 9,
+          spots: [
+            { spotId: 'trio_2', mult: 2 },
+            { spotId: 'split_4_7', mult: 1 },
+            { spotId: 'split_12_15', mult: 1 },
+            { spotId: 'split_18_21', mult: 1 },
+            { spotId: 'split_19_22', mult: 1 },
+            { spotId: 'corner_25', mult: 2 },
+            { spotId: 'split_32_35', mult: 1 }
+          ]
+        },
+        tiers: {
+          name: 'TIERS (五边)',
+          creditsPerUnit: 6,
+          spots: [
+            { spotId: 'split_5_8', mult: 1 },
+            { spotId: 'split_10_11', mult: 1 },
+            { spotId: 'split_13_16', mult: 1 },
+            { spotId: 'split_23_24', mult: 1 },
+            { spotId: 'split_27_30', mult: 1 },
+            { spotId: 'split_33_36', mult: 1 }
+          ]
+        },
+        orphelins: {
+          name: 'ORPHELINS (肚子边)',
+          creditsPerUnit: 5,
+          spots: [
+            { spotId: 'straight-1', mult: 1 },
+            { spotId: 'split_6_9', mult: 1 },
+            { spotId: 'split_14_17', mult: 1 },
+            { spotId: 'split_17_20', mult: 1 },
+            { spotId: 'split_31_34', mult: 1 }
+          ]
+        }
+      };
+
+      function getNumColor(n) {
+        if (n === 0) return 'green';
+        return RED_SET.has(n) ? 'red' : 'black';
+      }
+
+      function get5Neighbors(centerNum) {
+        const idx = WHEEL_NUMBERS.indexOf(centerNum);
+        if (idx === -1) return [centerNum];
+        const len = WHEEL_NUMBERS.length;
+        return [-2, -1, 0, 1, 2].map(d => WHEEL_NUMBERS[(idx + d + len) % len]);
+      }
+
+      function resolveSpotDefinition(spotId) {
+        if (spotId.startsWith('straight-')) {
+          const n = Number(spotId.split('-')[1]);
+          if (Number.isInteger(n) && n >= 0 && n <= 36)
+            return { spotId, betType: 'STRAIGHT', label: `直注 ${n}`, nums: [n], payoutMult: 36, tagPos: 'tag-right' };
+        }
+        if (spotId.startsWith('split_')) {
+          const [, a, b] = spotId.split('_').map(Number);
+          if (Number.isInteger(a) && Number.isInteger(b)) {
+            const isVertical = Math.abs(b - a) === 3 || a === 0;
+            return { spotId, betType: 'SPLIT', label: `分注 ${a}/${b}`, nums: [a, b], payoutMult: 18, tagPos: isVertical ? 'tag-left' : 'tag-top' };
+          }
+        }
+        if (spotId.startsWith('street_')) {
+          const base = Number(spotId.split('_')[1]);
+          return { spotId, betType: 'STREET', label: `街注 ${base}-${base + 2}`, nums: [base, base + 1, base + 2], payoutMult: 12, tagPos: 'tag-top' };
+        }
+        if (spotId.startsWith('trio_')) {
+          const base = Number(spotId.split('_')[1]);
+          return { spotId, betType: 'TRIO', label: `三注 0/${base}/${base + 1}`, nums: [0, base, base + 1], payoutMult: 12, tagPos: 'tag-top' };
+        }
+        if (spotId.startsWith('corner_')) {
+          const base = Number(spotId.split('_')[1]);
+          return { spotId, betType: 'CORNER', label: `角注 ${base}/${base + 1}/${base + 3}/${base + 4}`, nums: [base, base + 1, base + 3, base + 4], payoutMult: 9, tagPos: 'tag-top' };
+        }
+        if (spotId === 'firstfour') {
+          return { spotId, betType: 'FIRST FOUR', label: '前四注 0/1/2/3', nums: [0, 1, 2, 3], payoutMult: 9, tagPos: 'tag-top' };
+        }
+        if (spotId.startsWith('sixline_')) {
+          const base = Number(spotId.split('_')[1]);
+          return { spotId, betType: 'SIX LINE', label: `六线 ${base}-${base + 5}`, nums: [base, base + 1, base + 2, base + 3, base + 4, base + 5], payoutMult: 6, tagPos: 'tag-top' };
+        }
+        if (spotId.startsWith('dozen-')) {
+          const d = Number(spotId.split('-')[1]);
+          return { spotId, betType: 'DOZEN', label: `第${d}打 (${d === 1 ? '1-12' : d === 2 ? '13-24' : '25-36'})`, nums: Array.from({ length: 12 }, (_, i) => (d - 1) * 12 + i + 1), payoutMult: 3, tagPos: 'tag-top' };
+        }
+        if (spotId.startsWith('col-')) {
+          const c = Number(spotId.split('-')[1]);
+          return { spotId, betType: 'COLUMN', label: `第${c}列 (2 TO 1)`, nums: Array.from({ length: 12 }, (_, i) => i * 3 + c), payoutMult: 3, tagPos: 'tag-top' };
+        }
+        if (spotId === 'outside-low') return { spotId, betType: 'OUTSIDE', label: '小号 (1-18)', nums: Array.from({ length: 18 }, (_, i) => i + 1), payoutMult: 2, tagPos: 'tag-top' };
+        if (spotId === 'outside-high') return { spotId, betType: 'OUTSIDE', label: '大号 (19-36)', nums: Array.from({ length: 18 }, (_, i) => i + 19), payoutMult: 2, tagPos: 'tag-top' };
+        if (spotId === 'outside-even') return { spotId, betType: 'OUTSIDE', label: '双数 (EVEN)', nums: Array.from({ length: 18 }, (_, i) => (i + 1) * 2), payoutMult: 2, tagPos: 'tag-top' };
+        if (spotId === 'outside-odd') return { spotId, betType: 'OUTSIDE', label: '单数 (ODD)', nums: Array.from({ length: 18 }, (_, i) => i * 2 + 1), payoutMult: 2, tagPos: 'tag-top' };
+        if (spotId === 'outside-red') return { spotId, betType: 'OUTSIDE', label: '红色 (RED)', nums: Array.from(RED_SET), payoutMult: 2, tagPos: 'tag-top' };
+        if (spotId === 'outside-black') return { spotId, betType: 'OUTSIDE', label: '黑色 (BLACK)', nums: Array.from({ length: 36 }, (_, i) => i + 1).filter(n => !RED_SET.has(n)), payoutMult: 2, tagPos: 'tag-top' };
+        return null;
+      }
+
+      function escHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      /* =====================================================================
+         3. APPLICATION STATE & STORAGE
+         ===================================================================== */
+      const STORAGE_KEY = 'club_roulette_qr_v2';
+
+      let appState = {
+        theme: 'classic',
+        peekMode: false,
+        mode: 'client', // 'client' | 'waiter'
+        selectedChip: 1,
+        clientName: 'A01 强哥',
+        clientCredits: 1000,
+        clientHistory: [],
+        neighborFocus: 25,
+
+        // Waiter Console State
+        waiterPin: '8888',
+        waiterRound: 1,
+        waiterLocked: false,
+        lastWinNum: 11,
+        waiterSlips: [],
+        playerBalances: {},
+        waiterSettlement: null, // { winNum, totalAllBet, totalAllWin, payouts, appliedPayoutMap }
+        roundHistory: []        // [{ round, time, winNum, totalBet, totalWin, houseNet, payouts }]
+      };
+
+      let waiterUnlocked = false;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('club_roulette_qr_v1');
+        if (saved) appState = { ...appState, ...JSON.parse(saved) };
+      } catch (_) {}
+      if (!Array.isArray(appState.roundHistory)) appState.roundHistory = [];
+      if (typeof appState.waiterPin !== 'string') appState.waiterPin = '8888';
+      // Keep Waiter console protected across page reloads when PIN is enabled
+      if (appState.waiterPin && appState.mode === 'waiter') {
+        appState.mode = 'client';
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      /* =====================================================================
+         4. BUILD 1:1 FELT TABLE GRID & INTERACTIVE SVG WHEEL
+         ===================================================================== */
+      function buildTableGrid() {
+        const grid = document.getElementById('inside-grid');
+        let html = `
+          <div id="cell-straight-0" class="grid-cell zero-cell" data-spot="straight-0">
+            <div class="oval-pill oval-green">0</div>
+            <div id="chip-holder-straight-0" class="chip-holder"></div>
+          </div>
+        `;
+
+        for (let r = 0; r < 12; r++) {
+          for (let c = 0; c < 3; c++) {
+            const num = r * 3 + c + 1;
+            const pillCls = RED_SET.has(num) ? 'oval-red' : 'oval-black';
+
+            html += `
+              <div id="cell-straight-${num}" class="grid-cell" style="grid-column:${c + 1};grid-row:${r + 2};" data-spot="straight-${num}">
+                <div class="oval-pill ${pillCls}">${num}</div>
+                <div id="chip-holder-straight-${num}" class="chip-holder"></div>
+            `;
+
+            // Left edge: Street + First Four + Six Line
+            if (c === 0) {
+              html += `
+                <div class="hotspot" data-spot="street_${num}" style="left:-7px;top:20%;width:14px;height:60%;">
+                  <div id="chip-holder-street_${num}" class="chip-holder"></div>
+                </div>
+              `;
+              if (r === 0) {
+                html += `
+                  <div class="hotspot" data-spot="firstfour" style="left:-8px;top:-8px;width:16px;height:16px;z-index:18;">
+                    <div id="chip-holder-firstfour" class="chip-holder"></div>
+                  </div>
+                `;
+              } else {
+                const sixBase = num - 3;
+                html += `
+                  <div class="hotspot" data-spot="sixline_${sixBase}" style="left:-8px;top:-8px;width:16px;height:16px;z-index:18;">
+                    <div id="chip-holder-sixline_${sixBase}" class="chip-holder"></div>
+                  </div>
+                `;
+              }
+            }
+
+            // Top edge: Vertical Split (including 0/1, 0/2, 0/3)
+            const splitTopId = r === 0 ? `split_0_${num}` : `split_${num - 3}_${num}`;
+            html += `
+              <div class="hotspot" data-spot="${splitTopId}" style="top:-6px;left:22%;width:56%;height:12px;">
+                <div id="chip-holder-${splitTopId}" class="chip-holder"></div>
+              </div>
+            `;
+
+            // Right edge: Horizontal Split
+            if (c < 2) {
+              const splitRightId = `split_${num}_${num + 1}`;
+              html += `
+                <div class="hotspot" data-spot="${splitRightId}" style="right:-6px;top:22%;width:12px;height:56%;">
+                  <div id="chip-holder-${splitRightId}" class="chip-holder"></div>
+                </div>
+              `;
+            }
+
+            // Top-right intersection: Trio (r=0) or Corner (r>0)
+            if (c < 2) {
+              const cornerId = r === 0 ? `trio_${num}` : `corner_${num - 3}`;
+              html += `
+                <div class="hotspot" data-spot="${cornerId}" style="right:-8px;top:-8px;width:16px;height:16px;z-index:18;">
+                  <div id="chip-holder-${cornerId}" class="chip-holder"></div>
+                </div>
+              `;
+            }
+
+            html += `</div>`;
+          }
+        }
+
+        // Bottom 2 TO 1 columns
+        for (let c = 1; c <= 3; c++) {
+          html += `
+            <div class="col-2to1" style="grid-column:${c};" data-spot="col-${c}">
+              2 TO 1
+              <div id="chip-holder-col-${c}" class="chip-holder"></div>
+            </div>
+          `;
+        }
+
+        grid.innerHTML = html;
+
+        // Bind hover & click across all spots (outside + inside + hotspots)
+        document.querySelectorAll('[data-spot]').forEach(el => {
+          const spotId = el.dataset.spot;
+          el.addEventListener('mouseenter', () => previewSpot(spotId));
+          el.addEventListener('mouseleave', clearPreview);
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (appState.mode === 'waiter') {
+              inspectWaiterSpot(spotId);
+            } else {
+              placeClientSpot(spotId);
+            }
+          });
+        });
+      }
+
+      function buildWheelSVG() {
+        const segGroup = document.getElementById('svg-wheel-segments');
+        const arcGroup = document.getElementById('svg-wheel-neighbor-arc');
+        const cx = 110, cy = 126, rOuter = 75, rInner = 47;
+        const total = WHEEL_NUMBERS.length;
+        const step = (2 * Math.PI) / total;
+        const neighborSet = new Set(get5Neighbors(appState.neighborFocus));
+        const activeWin = appState.mode === 'waiter' && appState.waiterSettlement ? appState.waiterSettlement.winNum : null;
+
+        let segHTML = '';
+        let nbHTML = '';
+
+        WHEEL_NUMBERS.forEach((num, idx) => {
+          const a0 = -Math.PI / 2 - step / 2 + idx * step;
+          const a1 = a0 + step;
+          const am = (a0 + a1) / 2;
+
+          const x1 = cx + rOuter * Math.cos(a0), y1 = cy + rOuter * Math.sin(a0);
+          const x2 = cx + rOuter * Math.cos(a1), y2 = cy + rOuter * Math.sin(a1);
+          const x3 = cx + rInner * Math.cos(a1), y3 = cy + rInner * Math.sin(a1);
+          const x4 = cx + rInner * Math.cos(a0), y4 = cy + rInner * Math.sin(a0);
+
+          let fill = '#15191f';
+          if (num === 0) fill = '#0c8b5f';
+          else if (RED_SET.has(num)) fill = '#cc1818';
+          if (activeWin === num) fill = '#eab308';
+
+          const tx = cx + ((rOuter + rInner) / 2) * Math.cos(am);
+          const ty = cy + ((rOuter + rInner) / 2) * Math.sin(am);
+          const rotDeg = (am * 180) / Math.PI + 90;
+          const txtColor = activeWin === num ? '#1b1300' : '#ffffff';
+
+          segHTML += `
+            <g class="wheel-seg" id="wheel-seg-${num}" data-wheel-num="${num}">
+              <path d="M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOuter} ${rOuter} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} A ${rInner} ${rInner} 0 0 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z"
+                    fill="${fill}" stroke="#e7c36a" stroke-width="0.65"/>
+              <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" fill="${txtColor}" font-size="6.5" font-weight="900"
+                    text-anchor="middle" dominant-baseline="central"
+                    transform="rotate(${rotDeg.toFixed(1)} ${tx.toFixed(2)} ${ty.toFixed(2)})">${num}</text>
+            </g>
+          `;
+
+          // Bright yellow outer highlight arc for the 5-neighbor sector (matching reference photo!)
+          if (neighborSet.has(num)) {
+            const rx1 = cx + 76 * Math.cos(a0), ry1 = cy + 76 * Math.sin(a0);
+            const rx2 = cx + 76 * Math.cos(a1), ry2 = cy + 76 * Math.sin(a1);
+            nbHTML += `<path d="M ${rx1.toFixed(2)} ${ry1.toFixed(2)} A 76 76 0 0 1 ${rx2.toFixed(2)} ${ry2.toFixed(2)}" fill="none" stroke="#fde047" stroke-width="4"/>`;
+          }
+        });
+
+        segGroup.innerHTML = segHTML;
+        arcGroup.innerHTML = nbHTML;
+
+        // Update wheel center badge color & number
+        const c = getNumColor(appState.neighborFocus);
+        const pillFill = c === 'green' ? '#0d825a' : c === 'red' ? '#c81212' : '#181d24';
+        document.getElementById('wheel-center-pill').setAttribute('fill', pillFill);
+        document.getElementById('wheel-center-num').textContent = String(appState.neighborFocus);
+
+        segGroup.querySelectorAll('.wheel-seg').forEach(g => {
+          const n = Number(g.dataset.wheelNum);
+          g.addEventListener('mouseenter', () => {
+            if (appState.mode === 'client') {
+              const nb = get5Neighbors(n);
+              highlightTableNums(nb);
+              document.getElementById('spot-tip-pill').innerHTML = `<strong>邻号 [${n}]</strong> · ${nb.join('-')} (5粒 × 36倍)`;
+            }
+          });
+          g.addEventListener('mouseleave', clearPreview);
+          g.addEventListener('click', () => handleNeighborWheelClick(n));
+        });
+      }
+
+      function highlightTableNums(nums) {
+        document.querySelectorAll('.grid-cell.is-highlight').forEach(el => el.classList.remove('is-highlight'));
+        nums.forEach(n => {
+          const cell = document.getElementById(`cell-straight-${n}`);
+          if (cell) cell.classList.add('is-highlight');
+        });
+      }
+
+      function previewSpot(spotId) {
+        const def = resolveSpotDefinition(spotId);
+        if (!def) return;
+        highlightTableNums(def.nums);
+        const tip = document.getElementById('spot-tip-pill');
+        tip.innerHTML = `<strong>${escHtml(def.label)}</strong> · ${def.payoutMult}倍 (含本)`;
+      }
+
+      function clearPreview() {
+        document.querySelectorAll('.grid-cell.is-highlight').forEach(el => el.classList.remove('is-highlight'));
+        const tip = document.getElementById('spot-tip-pill');
+        tip.innerHTML = appState.mode === 'waiter'
+          ? '<strong>合单模式</strong> · 点桌上筹码查客户明细'
+          : '<strong>1粒 = RM2</strong> · 点号码/边线/交点落码';
+      }
+
+      /* =====================================================================
+         5. CLIENT BETTING ACTIONS (Strict Integer Credits)
+         ===================================================================== */
+      function getClientCurrentBetCredits() {
+        return appState.clientHistory.reduce((sum, step) => sum + step.bets.reduce((s, b) => s + b.credits, 0), 0);
+      }
+
+      function addClientBets(label, bets) {
+        if (appState.mode !== 'client') {
+          showToast('当前在服务员总控视图，请切回「玩家端」下注');
+          return;
+        }
+        const addSum = bets.reduce((s, b) => s + b.credits, 0);
+        const remain = appState.clientCredits - getClientCurrentBetCredits();
+        if (remain < addSum) {
+          showToast(`粒数不足！需 ${addSum} 粒，当前剩余 ${remain} 粒`);
+          return;
+        }
+        appState.clientHistory.push({ label, bets });
+        saveState();
+        renderAll();
+      }
+
+      function placeClientSpot(spotId) {
+        const def = resolveSpotDefinition(spotId);
+        if (!def) return;
+        addClientBets(def.label, [{ spotId, credits: appState.selectedChip }]);
+      }
+
+      function handleCallBet(callKey) {
+        if (appState.mode !== 'client') {
+          showToast('服务员总控只显示合并结果，请切回玩家端下注');
+          return;
+        }
+        const cfg = CALL_TO_SPOTS[callKey];
+        if (!cfg) return;
+        const unit = appState.selectedChip;
+        const bets = cfg.spots.map(sp => ({ spotId: sp.spotId, credits: unit * sp.mult }));
+        const totalC = bets.reduce((s, b) => s + b.credits, 0);
+        addClientBets(`${cfg.name} ×${unit}`, bets);
+        showToast(`${cfg.name}：压 ${unit} 份 = ${totalC} 粒 (RM${totalC * RM_PER_CREDIT})`);
+      }
+
+      function handleNeighborWheelClick(centerNum) {
+        appState.neighborFocus = centerNum;
+        buildWheelSVG();
+        if (appState.mode !== 'client') return;
+
+        const unit = appState.selectedChip;
+        const neighbors = get5Neighbors(centerNum);
+        const bets = neighbors.map(n => ({ spotId: `straight-${n}`, credits: unit }));
+        addClientBets(`邻号[${centerNum}] (${neighbors.join(',')})`, bets);
+
+        neighbors.forEach(n => {
+          const seg = document.getElementById(`wheel-seg-${n}`);
+          const cell = document.getElementById(`cell-straight-${n}`);
+          if (seg) seg.classList.add('is-flash');
+          if (cell) cell.classList.add('is-highlight');
+        });
+        setTimeout(() => {
+          neighbors.forEach(n => {
+            const seg = document.getElementById(`wheel-seg-${n}`);
+            const cell = document.getElementById(`cell-straight-${n}`);
+            if (seg) seg.classList.remove('is-flash');
+            if (cell) cell.classList.remove('is-highlight');
+          });
+        }, 620);
+
+        showToast(`邻号 [${centerNum}]：${neighbors.join('-')} 各 ${unit}粒 (共 ${unit * 5}粒 / RM${unit * 10})`);
+      }
+
+      function selectChip(val) {
+        appState.selectedChip = val;
+        document.querySelectorAll('.selector-chip').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.chip) === val);
+        });
+        saveState();
+      }
+
+      function undoLastAction() {
+        if (appState.mode !== 'client') return;
+        if (appState.clientHistory.length === 0) return showToast('没有可倒退的操作');
+        const removed = appState.clientHistory.pop();
+        showToast(`已倒退：${removed.label}`);
+        saveState();
+        renderAll();
+      }
+
+      function clearAllDrafts() {
+        if (appState.mode !== 'client') return;
+        if (appState.clientHistory.length === 0) return showToast('当前桌面无筹码');
+        appState.clientHistory = [];
+        showToast('已清除全部筹码');
+        saveState();
+        renderAll();
+      }
+
+      /* =====================================================================
+         6. SLIP ENCODING / DECODING (100% Backward Compatible R1| Format)
+         ===================================================================== */
+      function buildAggregatedClientSpots() {
+        const spots = {};
+        appState.clientHistory.forEach(step => {
+          step.bets.forEach(b => { spots[b.spotId] = (spots[b.spotId] || 0) + b.credits; });
+        });
+        return spots;
+      }
+
+      function encodeSlipToShortString(playerName, spotsMap) {
+        const safeName = encodeURIComponent((playerName || '').trim() || '匿名玩家');
+        const pairs = Object.entries(spotsMap)
+          .filter(([, c]) => c > 0)
+          .map(([k, c]) => `${k}:${c}`)
+          .join(',');
+        return `R1|${safeName}|${pairs}`;
+      }
+
+      function decodeShortStringToSlip(rawStr) {
+        const raw = String(rawStr || '').trim();
+        const match = raw.match(/R1\|[^\s]+/);
+        const str = match ? match[0] : raw;
+        if (!str.startsWith('R1|')) return null;
+        const parts = str.split('|');
+        if (parts.length < 3 || !parts[2]) return null;
+        let playerName = '玩家';
+        try { playerName = decodeURIComponent(parts[1] || '玩家'); } catch (_) { playerName = parts[1] || '玩家'; }
+        const spots = {};
+        let totalCredits = 0;
+        parts[2].split(',').forEach(item => {
+          const [spotId, countStr] = item.split(':');
+          const count = parseInt(countStr, 10);
+          if (spotId && count > 0 && resolveSpotDefinition(spotId)) {
+            spots[spotId] = (spots[spotId] || 0) + count;
+            totalCredits += count;
+          }
+        });
+        if (totalCredits <= 0) return null;
+        return { playerName, spots, totalCredits };
+      }
+
+      function openPlayerSlipModal() {
+        const spots = buildAggregatedClientSpots();
+        const totalCredits = Object.values(spots).reduce((s, c) => s + c, 0);
+        if (totalCredits <= 0) return showToast('请先在赌桌上点击下注后再生成注单！');
+
+        const pName = document.getElementById('client-name-input').value.trim() || appState.clientName;
+        const shortCode = encodeSlipToShortString(pName, spots);
+
+        document.getElementById('modal-slip-player').textContent = pName;
+        document.getElementById('modal-slip-total').textContent = `${totalCredits} 粒 (RM${totalCredits * RM_PER_CREDIT})`;
+        document.getElementById('slip-short-code').value = shortCode;
+
+        const qrBox = document.getElementById('qr-code-container');
+        const svg = OfflineQR.toSVG(shortCode, 206);
+        if (svg) {
+          qrBox.innerHTML = svg;
+        } else {
+          qrBox.innerHTML = '<div style="padding:16px;font-size:12px;color:#b91c1c;font-weight:800;">注单点位较多超出二维码容量，请直接点击下方【复制代码】发给服务员</div>';
+        }
+        document.getElementById('player-slip-modal').classList.remove('hidden');
+      }
+
+      async function copyTextSafe(text, okMsg) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+          window.AndroidBridge.copyText(String(text));
+          showToast(okMsg);
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(okMsg);
+            return;
+          }
+        } catch (_) {}
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(okMsg);
+        } catch (_) {
+          showToast('当前浏览器禁止自动复制，请手动全选复制');
+        }
+        document.body.removeChild(ta);
+      }
+
+      async function shareTextSafe(text, fallbackOkMsg) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+          window.AndroidBridge.shareText(String(text));
+          return;
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ text });
+            return;
+          } catch (_) {}
+        }
+        await copyTextSafe(text, fallbackOkMsg || '内容已复制，可直接粘贴发送！');
+      }
+
+      /* =====================================================================
+         7. WAITER CONSOLE (Scanner, Paste, Merged Inspect, Idempotent Settle)
+         ===================================================================== */
+      let scannerStream = null;
+      let scannerRafId = null;
+
+      function startScannerCamera() {
+        const statusEl = document.getElementById('scanner-status-msg');
+        const video = document.getElementById('scanner-video');
+        const canvas = document.getElementById('scanner-canvas');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusEl.textContent = '当前环境不支持调用摄像头，请点击下方【粘贴短代码收单】';
+          return;
+        }
+
+        const hasJsQR = typeof window.jsQR === 'function';
+        const hasNativeDetector = typeof window.BarcodeDetector !== 'undefined';
+        statusEl.textContent = (hasJsQR || hasNativeDetector)
+          ? '摄像头已开启，请将框内对准玩家二维码...'
+          : '摄像头已开启（若无法识别请点下方【粘贴短代码收单】）...';
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+          .then(stream => {
+            scannerStream = stream;
+            video.srcObject = stream;
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+
+            if (!hasJsQR && !hasNativeDetector) {
+              statusEl.textContent = '当前设备缺少 QR 解码引擎，请使用下方【粘贴短代码收单】';
+              return;
+            }
+
+            const ctx = hasJsQR && canvas ? canvas.getContext('2d', { willReadFrequently: true }) : null;
+            const detector = (!hasJsQR && hasNativeDetector) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+            let lastScanTs = 0;
+
+            const scanTick = async (ts) => {
+              if (!scannerStream) return;
+              if (video.readyState === video.HAVE_ENOUGH_DATA && ts - lastScanTs >= 110) {
+                lastScanTs = ts;
+                try {
+                  let rawValue = '';
+                  if (ctx && video.videoWidth > 0 && video.videoHeight > 0) {
+                    const maxDim = 480;
+                    const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+                    const w = Math.max(1, Math.round(video.videoWidth * scale));
+                    const h = Math.max(1, Math.round(video.videoHeight * scale));
+                    if (canvas.width !== w || canvas.height !== h) {
+                      canvas.width = w;
+                      canvas.height = h;
+                    }
+                    ctx.drawImage(video, 0, 0, w, h);
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const code = window.jsQR(imgData.data, w, h, { inversionAttempts: 'dontInvert' });
+                    if (code && code.data) rawValue = code.data;
+                  } else if (detector) {
+                    const codes = await detector.detect(video);
+                    if (codes && codes.length > 0 && codes[0].rawValue) rawValue = codes[0].rawValue;
+                  }
+
+                  if (rawValue) {
+                    const decoded = decodeShortStringToSlip(rawValue);
+                    if (decoded) {
+                      closeQrScannerModal();
+                      ingestWaiterSlip(decoded);
+                      return;
+                    }
+                  }
+                } catch (_) {}
+              }
+              scannerRafId = requestAnimationFrame(scanTick);
+            };
+            scannerRafId = requestAnimationFrame(scanTick);
+          })
+          .catch(() => {
+            statusEl.textContent = '无法打开摄像头（请授予相机权限，或点击下方【粘贴短代码收单】）';
+          });
+      }
+
+      window.__onAndroidCameraPermissionResult = (granted) => {
+        if (document.getElementById('qr-scanner-modal').classList.contains('hidden')) return;
+        if (granted) startScannerCamera();
+        else document.getElementById('scanner-status-msg').textContent = '未授予相机权限，请使用下方【粘贴短代码收单】';
+      };
+
+      function openQrScannerModal() {
+        if (appState.waiterLocked) return showToast('当前已停盘锁定！如需继续收单请先解除停盘');
+        document.getElementById('qr-scanner-modal').classList.remove('hidden');
+        document.getElementById('scanner-status-msg').textContent = '正在启动摄像头...';
+        if (window.AndroidBridge && typeof window.AndroidBridge.ensureCameraPermission === 'function') {
+          const alreadyGranted = window.AndroidBridge.ensureCameraPermission();
+          if (!alreadyGranted) {
+            document.getElementById('scanner-status-msg').textContent = '请在系统弹窗中允许相机权限...';
+            return;
+          }
+        }
+        startScannerCamera();
+      }
+
+      function closeQrScannerModal() {
+        if (scannerRafId) cancelAnimationFrame(scannerRafId);
+        scannerRafId = null;
+        if (scannerStream) {
+          scannerStream.getTracks().forEach(t => t.stop());
+          scannerStream = null;
+        }
+        document.getElementById('qr-scanner-modal').classList.add('hidden');
+      }
+
+      function ingestWaiterSlip(slipObj) {
+        // If already settled this round, undo previous settlement payouts before adding
+        if (appState.waiterSettlement) revertCurrentSettlement();
+
+        const existing = appState.waiterSlips.find(s => s.playerName === slipObj.playerName);
+        if (existing) {
+          Object.entries(slipObj.spots).forEach(([spotId, c]) => {
+            existing.spots[spotId] = (existing.spots[spotId] || 0) + c;
+          });
+          existing.totalCredits += slipObj.totalCredits;
+        } else {
+          appState.waiterSlips.push({
+            id: 'S_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            playerName: slipObj.playerName,
+            spots: { ...slipObj.spots },
+            totalCredits: slipObj.totalCredits
+          });
+        }
+
+        if (typeof appState.playerBalances[slipObj.playerName] !== 'number') {
+          appState.playerBalances[slipObj.playerName] = 1000;
+        }
+        appState.playerBalances[slipObj.playerName] -= slipObj.totalCredits;
+
+        showToast(`成功收单：${slipObj.playerName} (+${slipObj.totalCredits}粒 / RM${slipObj.totalCredits * RM_PER_CREDIT})`);
+        saveState();
+        renderAll();
+      }
+
+      function removeWaiterSlip(slipId) {
+        if (appState.waiterLocked) return showToast('已停盘锁定，请先解除停盘后再撤单');
+        const idx = appState.waiterSlips.findIndex(s => s.id === slipId);
+        if (idx === -1) return;
+        if (appState.waiterSettlement) revertCurrentSettlement();
+        const [removed] = appState.waiterSlips.splice(idx, 1);
+        appState.playerBalances[removed.playerName] = (appState.playerBalances[removed.playerName] || 0) + removed.totalCredits;
+        showToast(`已撤销 ${removed.playerName} 注单，退回 ${removed.totalCredits} 粒`);
+        saveState();
+        renderAll();
+      }
+
+      function formatClockNow() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function revertCurrentSettlement() {
+        const st = appState.waiterSettlement;
+        if (!st || !st.appliedPayoutMap) return;
+        Object.entries(st.appliedPayoutMap).forEach(([pName, winCredits]) => {
+          if (winCredits > 0) {
+            appState.playerBalances[pName] = (appState.playerBalances[pName] || 0) - winCredits;
+          }
+        });
+        appState.roundHistory = (appState.roundHistory || []).filter(h => h.round !== appState.waiterRound);
+        appState.waiterSettlement = null;
+      }
+
+      // Idempotent settlement: safely re-settles if waiter corrects a misclicked number!
+      function settleWaiterRound(winNum) {
+        if (appState.waiterSettlement) revertCurrentSettlement();
+
+        appState.waiterLocked = true;
+        appState.lastWinNum = winNum;
+
+        let totalAllBet = 0;
+        let totalAllWin = 0;
+        const payouts = [];
+        const appliedPayoutMap = {};
+
+        appState.waiterSlips.forEach(slip => {
+          let winCredits = 0;
+          Object.entries(slip.spots).forEach(([spotId, credits]) => {
+            const def = resolveSpotDefinition(spotId);
+            if (def && def.nums.includes(winNum)) {
+              winCredits += credits * def.payoutMult;
+            }
+          });
+
+          if (winCredits > 0) {
+            appState.playerBalances[slip.playerName] = (appState.playerBalances[slip.playerName] || 0) + winCredits;
+            appliedPayoutMap[slip.playerName] = (appliedPayoutMap[slip.playerName] || 0) + winCredits;
+          }
+
+          const netCredits = winCredits - slip.totalCredits;
+          totalAllBet += slip.totalCredits;
+          totalAllWin += winCredits;
+
+          payouts.push({
+            playerName: slip.playerName,
+            betCredits: slip.totalCredits,
+            winCredits,
+            netCredits,
+            balanceCredits: appState.playerBalances[slip.playerName] || 0
+          });
+        });
+
+        appState.waiterSettlement = { winNum, totalAllBet, totalAllWin, payouts, appliedPayoutMap };
+        if (totalAllBet > 0) {
+          const rec = {
+            round: appState.waiterRound,
+            time: formatClockNow(),
+            winNum,
+            totalBet: totalAllBet,
+            totalWin: totalAllWin,
+            houseNet: totalAllBet - totalAllWin,
+            payouts
+          };
+          appState.roundHistory = [rec, ...(appState.roundHistory || []).filter(h => h.round !== appState.waiterRound)].slice(0, 200);
+        }
+        showToast(`开奖 [${winNum}号]！全桌共派 RM${totalAllWin * RM_PER_CREDIT}`);
+        saveState();
+        renderAll();
+      }
+
+      function inspectWaiterSpot(spotId) {
+        const def = resolveSpotDefinition(spotId);
+        if (!def) return;
+        const contribs = [];
+        let total = 0;
+        appState.waiterSlips.forEach(slip => {
+          const c = slip.spots[spotId] || 0;
+          if (c > 0) {
+            contribs.push({ name: slip.playerName, credits: c });
+            total += c;
+          }
+        });
+
+        const titleEl = document.getElementById('waiter-insp-title');
+        const bodyEl = document.getElementById('waiter-insp-body');
+        if (total <= 0) {
+          titleEl.textContent = `${def.label} · 暂无筹码`;
+          bodyEl.textContent = `赔率 ${def.payoutMult}倍（含本）。当前没有任何玩家在此位置下注。`;
+          return;
+        }
+        titleEl.textContent = `${def.label} · 合计 ${total}粒 (RM${total * RM_PER_CREDIT})`;
+        bodyEl.innerHTML = contribs.map(x => `
+          <div class="waiter-contrib-row">
+            <span style="color:#fff;font-weight:700;">${escHtml(x.name)}</span>
+            <span style="color:var(--gold-bright);font-weight:800;" class="tabular">${x.credits}粒 (RM${x.credits * RM_PER_CREDIT})</span>
+          </div>
+        `).join('');
+      }
+
+      function loadDemoMultiSlips() {
+        appState.waiterLocked = false;
+        if (appState.waiterSettlement) revertCurrentSettlement();
+        ingestWaiterSlip({
+          playerName: 'A01 强哥',
+          spots: { 'straight-17': 5, 'split_14_17': 2, 'outside-red': 10 },
+          totalCredits: 17
+        });
+        ingestWaiterSlip({
+          playerName: 'A02 陈总',
+          spots: { 'straight-17': 3, 'trio_2': 2, 'split_4_7': 1, 'split_12_15': 1, 'split_18_21': 1, 'split_19_22': 1, 'corner_25': 2, 'split_32_35': 1 },
+          totalCredits: 12
+        });
+        ingestWaiterSlip({
+          playerName: 'B05 阿明',
+          spots: { 'straight-17': 2, 'straight-25': 2, 'straight-34': 2, 'straight-2': 2, 'straight-6': 2 },
+          totalCredits: 10
+        });
+        inspectWaiterSpot('straight-17');
+        showToast('已导入 3 位测试客户注单（17号自动合并为 10 粒！）');
+      }
+
+      /* =====================================================================
+         8. UNIFIED RENDERING
+         ===================================================================== */
+      function getChipVisualClass(count) {
+        if (count >= 100) return 'chip-style-100';
+        if (count >= 50) return 'chip-style-50';
+        if (count >= 20) return 'chip-style-20';
+        if (count >= 10) return 'chip-style-10';
+        if (count >= 5) return 'chip-style-5';
+        if (count >= 2) return 'chip-style-2';
+        return 'chip-style-1';
+      }
+
+      function renderMarqueeOval() {
+        const n = appState.lastWinNum;
+        const c = getNumColor(n);
+        const oval = document.getElementById('marquee-win-oval');
+        oval.className = `win-oval is-${c}`;
+        document.getElementById('marquee-win-num').textContent = String(n);
+        const cZh = c === 'green' ? '绿 0' : c === 'red' ? '红' : '黑';
+        const eoZh = n === 0 ? '零' : (n % 2 === 0 ? '双' : '单');
+        const hlZh = n === 0 ? '' : (n <= 18 ? ' · 小' : ' · 大');
+        document.getElementById('marquee-win-meta').textContent = `${cZh} · ${eoZh}${hlZh}`;
+      }
+
+      function renderAll() {
+        const isClient = appState.mode === 'client';
+        const setHidden = (id, hide) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', hide); };
+        const setActive = (id, act) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', act); };
+
+        const cabinet = document.getElementById('casino-cabinet');
+        cabinet.classList.toggle('mode-waiter', !isClient);
+        cabinet.classList.toggle('peek-mode', appState.peekMode);
+
+        // Theme UI sync
+        document.documentElement.setAttribute('data-theme', appState.theme);
+        document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('active', b.dataset.themeSet === appState.theme));
+        setActive('btn-peek-nums', appState.peekMode);
+
+        // Mode toggles (null-safe for standalone player.html / waiter.html bundles)
+        setActive('btn-mode-client', isClient);
+        setActive('btn-mode-waiter', !isClient);
+        setHidden('top-client-identity', !isClient);
+        setHidden('top-waiter-status', isClient);
+        setHidden('waiter-top-actions', isClient);
+        setHidden('waiter-merged-banner', isClient);
+        setHidden('waiter-bottom-panel', isClient);
+        setHidden('client-chip-controls', !isClient);
+        setHidden('client-arcade-buttons', !isClient);
+        setHidden('btn-generate-slip', !isClient);
+        setHidden('waiter-side-legend', isClient);
+
+        const clientNameInp = document.getElementById('client-name-input');
+        if (clientNameInp) clientNameInp.value = appState.clientName;
+        document.getElementById('place-bets-title').innerHTML = isClient
+          ? 'PLACE<br>YOUR BETS'
+          : (appState.waiterSettlement ? 'SETTLEMENT<br>RESULT' : (appState.waiterLocked ? 'GAME OVER<br>照单落注' : 'MERGED<br>TABLE'));
+
+        renderMarqueeOval();
+        buildWheelSVG();
+
+        // Clear all chips & winning markers
+        document.querySelectorAll('.chip-holder').forEach(el => { el.innerHTML = ''; });
+        document.querySelectorAll('.grid-cell.is-winner').forEach(el => {
+          el.classList.remove('is-winner');
+          const wt = el.querySelector('.winner-tag');
+          if (wt) wt.remove();
+        });
+        document.querySelectorAll('.is-win-box').forEach(el => el.classList.remove('is-win-box'));
+
+        const activeWin = !isClient && appState.waiterSettlement ? appState.waiterSettlement.winNum : null;
+
+        // Highlight winning cell & winning outside boxes in Waiter settled state
+        if (activeWin !== null) {
+          const wCell = document.getElementById(`cell-straight-${activeWin}`);
+          if (wCell) {
+            wCell.classList.add('is-winner');
+            const badge = document.createElement('span');
+            badge.className = 'winner-tag';
+            badge.textContent = '中奖';
+            wCell.appendChild(badge);
+          }
+          document.querySelectorAll('.outside-cell[data-spot], .col-2to1[data-spot]').forEach(el => {
+            const def = resolveSpotDefinition(el.dataset.spot);
+            if (def && def.nums.includes(activeWin)) el.classList.add('is-win-box');
+          });
+        }
+
+        // Compute merged spot chips
+        const mergedSpots = {};
+        if (isClient) {
+          Object.assign(mergedSpots, buildAggregatedClientSpots());
+        } else {
+          appState.waiterSlips.forEach(slip => {
+            Object.entries(slip.spots).forEach(([spotId, c]) => {
+              mergedSpots[spotId] = (mergedSpots[spotId] || 0) + c;
+            });
+          });
+        }
+
+        // Render chips onto felt
+        Object.entries(mergedSpots).forEach(([spotId, count]) => {
+          if (count <= 0) return;
+          const holder = document.getElementById(`chip-holder-${spotId}`);
+          if (!holder) return;
+          const def = resolveSpotDefinition(spotId);
+          const chipCls = getChipVisualClass(count);
+          const lenCls = String(count).length >= 3 ? 'len-3' : '';
+
+          const isWin = activeWin !== null && def && def.nums.includes(activeWin);
+          const isLose = activeWin !== null && !isWin;
+          const payoutCredits = isWin ? count * def.payoutMult : 0;
+
+          let html = '';
+          if (count >= 5 && !isLose) {
+            html += `<div class="poker-chip ${chipCls} ${lenCls} stack-base"></div>`;
+          }
+          const winTagHtml = isWin
+            ? `<span class="win-pay-tag ${def.tagPos || 'tag-top'}">+${payoutCredits}</span>`
+            : '';
+          html += `
+            <div class="poker-chip chip-top ${chipCls} ${lenCls} ${isWin ? 'chip-win' : ''} ${isLose ? 'chip-lose' : ''}" data-chip-spot="${spotId}">
+              <span class="chip-core">${count}</span>
+              ${winTagHtml}
+            </div>
+          `;
+          holder.innerHTML = html;
+
+          if (!isClient) {
+            const topEl = holder.querySelector('.chip-top');
+            if (topEl) {
+              topEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                inspectWaiterSpot(spotId);
+                previewSpot(spotId);
+              });
+            }
+          }
+        });
+
+        // Bottom Mahogany LCD Bar
+        const elWinLabel = document.getElementById('led-win-label');
+        const elWinRm = document.getElementById('led-win-rm');
+        const elWinStatus = document.getElementById('led-win-status');
+        elWinStatus.classList.remove('gold-msg', 'win-glow');
+
+        if (isClient) {
+          const used = getClientCurrentBetCredits();
+          const remain = appState.clientCredits - used;
+          document.getElementById('led-credits-val').textContent = remain.toLocaleString('en-US');
+          document.getElementById('led-credits-rm').textContent = `RM${(remain * RM_PER_CREDIT).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+          document.getElementById('led-bet-val').textContent = used.toLocaleString('en-US');
+          document.getElementById('led-bet-rm').textContent = `RM${(used * RM_PER_CREDIT).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+          elWinLabel.textContent = 'WIN';
+          elWinRm.textContent = '1粒=RM2';
+          elWinStatus.textContent = 'GOOD LUCK!';
+          elWinStatus.classList.add('gold-msg');
+          document.getElementById('table-status-caption').textContent = 'Game Ready · 1粒 = RM2 · 点击筹码即可落注';
+        } else {
+          const allBet = appState.waiterSlips.reduce((s, x) => s + x.totalCredits, 0);
+          const allBal = Object.values(appState.playerBalances).reduce((s, v) => s + v, 0);
+          document.getElementById('led-credits-val').textContent = allBal.toLocaleString('en-US');
+          document.getElementById('led-credits-rm').textContent = `RM${(allBal * RM_PER_CREDIT).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+          document.getElementById('led-bet-val').textContent = allBet.toLocaleString('en-US');
+          document.getElementById('led-bet-rm').textContent = `RM${(allBet * RM_PER_CREDIT).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+          const elRound = document.getElementById('waiter-round-num');
+          if (elRound) elRound.textContent = appState.waiterRound;
+          const elSlipCnt = document.getElementById('waiter-slip-count');
+          if (elSlipCnt) elSlipCnt.textContent = `${appState.waiterSlips.length} 人`;
+          const elTotalSum = document.getElementById('waiter-total-summary');
+          if (elTotalSum) elTotalSum.textContent = `${allBet}粒 (RM${allBet * RM_PER_CREDIT})`;
+
+          const lockBadge = document.getElementById('waiter-lock-badge');
+          const toggleBtn = document.getElementById('btn-toggle-lock');
+          if (appState.waiterLocked) {
+            if (lockBadge) {
+              lockBadge.className = 'lock-pill locked';
+              lockBadge.innerHTML = '<span class="status-dot"></span>已停盘锁定';
+            }
+            if (toggleBtn) {
+              toggleBtn.className = 'w-act-btn w-btn-unlock';
+              toggleBtn.textContent = '解除停盘';
+            }
+            document.getElementById('table-status-caption').textContent = 'Game Over · 已停盘，请照合并筹码落注机台';
+          } else {
+            if (lockBadge) {
+              lockBadge.className = 'lock-pill open';
+              lockBadge.innerHTML = '<span class="status-dot"></span>开放收单';
+            }
+            if (toggleBtn) {
+              toggleBtn.className = 'w-act-btn w-btn-lock';
+              toggleBtn.textContent = '停盘锁定';
+            }
+            document.getElementById('table-status-caption').textContent = '收单中 · 支持扫码或粘贴短代码合单';
+          }
+
+          if (appState.waiterSettlement) {
+            const st = appState.waiterSettlement;
+            elWinLabel.textContent = `WIN (#${st.winNum})`;
+            elWinRm.textContent = `RM${(st.totalAllWin * RM_PER_CREDIT).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            elWinStatus.textContent = st.totalAllWin.toLocaleString('en-US');
+            if (st.totalAllWin > 0) elWinStatus.classList.add('win-glow');
+          } else {
+            elWinLabel.textContent = 'WIN';
+            elWinRm.textContent = appState.waiterLocked ? '待开奖' : '收单中';
+            elWinStatus.textContent = appState.waiterLocked ? 'WAITING' : 'GOOD LUCK!';
+            elWinStatus.classList.add('gold-msg');
+          }
+
+          renderWaiterBottomPanel();
+        }
+      }
+
+      function renderWaiterBottomPanel() {
+        // 1. 0-36 Winning Number Pad
+        const pad = document.getElementById('waiter-win-pad');
+        if (!pad) return;
+        const activeWin = appState.waiterSettlement ? appState.waiterSettlement.winNum : null;
+        let padHTML = '';
+        for (let n = 0; n <= 36; n++) {
+          const cls = n === 0 ? 'is-green' : RED_SET.has(n) ? 'is-red' : 'is-black';
+          padHTML += `<button type="button" class="pad-num-btn ${cls} ${activeWin === n ? 'is-active' : ''}" data-win-num="${n}">${n}</button>`;
+        }
+        pad.innerHTML = padHTML;
+        pad.querySelectorAll('[data-win-num]').forEach(btn => {
+          btn.addEventListener('click', () => settleWaiterRound(Number(btn.dataset.winNum)));
+        });
+
+        // 2. Payout List
+        const payoutSec = document.getElementById('waiter-payout-section');
+        if (appState.waiterSettlement) {
+          payoutSec.classList.remove('hidden');
+          const st = appState.waiterSettlement;
+          document.getElementById('payout-win-num').textContent = `${st.winNum}号`;
+          document.getElementById('payout-totals-label').textContent =
+            `总收 RM${st.totalAllBet * RM_PER_CREDIT} · 总派 RM${st.totalAllWin * RM_PER_CREDIT}`;
+
+          const listEl = document.getElementById('waiter-payout-list');
+          if (st.payouts.length === 0) {
+            listEl.innerHTML = '<div class="empty-hint">本局暂无玩家注单</div>';
+          } else {
+            listEl.innerHTML = st.payouts.map(p => {
+              const won = p.winCredits > 0;
+              const netRM = p.netCredits * RM_PER_CREDIT;
+              return `
+                <div class="payout-row ${won ? 'is-winner-row' : ''}">
+                  <div>
+                    <div style="font-weight:900;color:#fff;font-size:13.5px;">${escHtml(p.playerName)}</div>
+                    <div style="font-size:11px;color:var(--felt-muted);" class="tabular">
+                      本局押 ${p.betCredits}粒 (RM${p.betCredits * RM_PER_CREDIT}) · 余额 ${p.balanceCredits}粒 (RM${p.balanceCredits * RM_PER_CREDIT})
+                    </div>
+                  </div>
+                  <div style="text-align:right;" class="tabular">
+                    <div style="font-weight:900;font-size:13px;color:${won ? 'var(--win-green)' : 'var(--felt-muted)'};">
+                      ${won ? `应发 RM${p.winCredits * RM_PER_CREDIT} (${p.winCredits}粒)` : '未中奖 (RM0)'}
+                    </div>
+                    <div style="font-size:11px;font-weight:800;color:${netRM >= 0 ? 'var(--gold-bright)' : 'var(--loss-red)'};">
+                      净盈亏: ${netRM >= 0 ? '+RM' + netRM : '-RM' + Math.abs(netRM)}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        } else {
+          payoutSec.classList.add('hidden');
+        }
+
+        // 3. Received Slips & Ledger
+        const slipsEl = document.getElementById('waiter-slips-list');
+        if (appState.waiterSlips.length === 0) {
+          slipsEl.innerHTML = '<div class="empty-hint">暂未收到玩家注单，请点击上方【扫码收单】、【粘贴短码】或【模拟多客合单】</div>';
+        } else {
+          slipsEl.innerHTML = appState.waiterSlips.map(s => {
+            const bal = appState.playerBalances[s.playerName] ?? 0;
+            return `
+              <div class="slip-row">
+                <div>
+                  <div style="font-weight:900;color:#fff;">
+                    ${escHtml(s.playerName)}
+                    <span style="color:var(--gold-bright);margin-left:4px;" class="tabular">押 ${s.totalCredits}粒 (RM${s.totalCredits * RM_PER_CREDIT})</span>
+                  </div>
+                  <div style="font-size:11px;color:var(--win-green);" class="tabular">
+                    账本余额: ${bal} 粒 (RM${bal * RM_PER_CREDIT})
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button type="button" class="btn-sm emerald" data-bal-player="${escHtml(s.playerName)}" data-bal-delta="500">+500</button>
+                  <button type="button" class="btn-sm danger" data-bal-player="${escHtml(s.playerName)}" data-bal-delta="-500">-500</button>
+                  ${!appState.waiterLocked ? `<button type="button" class="btn-sm" data-remove-slip="${escHtml(s.id)}">撤单</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          slipsEl.querySelectorAll('[data-bal-player]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const pName = btn.dataset.balPlayer;
+              const delta = Number(btn.dataset.balDelta);
+              appState.playerBalances[pName] = (appState.playerBalances[pName] || 0) + delta;
+              showToast(`${pName} 余额调整 ${delta > 0 ? '+' + delta : delta} 粒`);
+              saveState();
+              renderAll();
+            });
+          });
+          slipsEl.querySelectorAll('[data-remove-slip]').forEach(btn => {
+            btn.addEventListener('click', () => removeWaiterSlip(btn.dataset.removeSlip));
+          });
+        }
+
+        // 4. Round History Ledger & Cumulative KPIs
+        const hist = appState.roundHistory || [];
+        const sumBet = hist.reduce((s, h) => s + (h.totalBet || 0), 0);
+        const sumWin = hist.reduce((s, h) => s + (h.totalWin || 0), 0);
+        const houseNetRM = (sumBet - sumWin) * RM_PER_CREDIT;
+        document.getElementById('hist-kpi-rounds').textContent = `${hist.length} 局`;
+        document.getElementById('hist-kpi-in').textContent = `RM${(sumBet * RM_PER_CREDIT).toLocaleString('en-US')}`;
+        document.getElementById('hist-kpi-out').textContent = `RM${(sumWin * RM_PER_CREDIT).toLocaleString('en-US')}`;
+        const netEl = document.getElementById('hist-kpi-net');
+        netEl.textContent = `${houseNetRM >= 0 ? '+RM' : '-RM'}${Math.abs(houseNetRM).toLocaleString('en-US')}`;
+        netEl.style.color = houseNetRM >= 0 ? 'var(--win-green)' : 'var(--loss-red)';
+
+        const histEl = document.getElementById('waiter-history-list');
+        if (hist.length === 0) {
+          histEl.innerHTML = '<div class="empty-hint">暂无已结算的历史局次；开奖后会自动记入账本并支持一键导出 CSV / JSON。</div>';
+        } else {
+          histEl.innerHTML = hist.map(h => {
+            const c = getNumColor(h.winNum);
+            const bg = c === 'green' ? '#0e825a' : c === 'red' ? '#cc1616' : '#181d24';
+            const hnRM = (h.totalBet - h.totalWin) * RM_PER_CREDIT;
+            return `
+              <div class="slip-row" style="padding:7px 9px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:26px;height:22px;border-radius:999px;background:${bg};border:1px solid rgba(255,255,255,0.3);display:inline-grid;place-items:center;font-weight:900;font-size:12px;color:#fff;">${h.winNum}</span>
+                  <div>
+                    <div style="font-weight:900;color:#fff;font-size:12px;">第 ${h.round} 局 <span style="font-weight:600;color:var(--felt-muted);font-size:10.5px;margin-left:4px;">${escHtml(h.time)}</span></div>
+                    <div style="font-size:10.5px;color:var(--felt-muted);" class="tabular">收 RM${h.totalBet * RM_PER_CREDIT} · 派 RM${h.totalWin * RM_PER_CREDIT} · ${(h.payouts || []).length} 位客户</div>
+                  </div>
+                </div>
+                <div style="font-weight:900;font-size:12px;color:${hnRM >= 0 ? 'var(--win-green)' : 'var(--loss-red)'};" class="tabular">
+                  场主 ${hnRM >= 0 ? '+RM' + hnRM : '-RM' + Math.abs(hnRM)}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function triggerDownload(filename, content, mime) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+          const res = window.AndroidBridge.saveBase64File(filename, mime, utf8ToBase64(content));
+          if (typeof res === 'string' && res.startsWith('ok:')) {
+            showToast(`已保存到手机：${res.slice(3)}`);
+            return true;
+          }
+        }
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return false;
+      }
+
+      function requestEnterWaiterMode() {
+        if (!appState.waiterPin || waiterUnlocked) {
+          appState.mode = 'waiter';
+          saveState();
+          renderAll();
+          clearPreview();
+          return;
+        }
+        const inp = document.getElementById('pin-unlock-input');
+        document.getElementById('pin-unlock-err').textContent = '';
+        inp.value = '';
+        document.getElementById('pin-unlock-modal').classList.remove('hidden');
+        setTimeout(() => inp.focus(), 50);
+      }
+
+      function verifyPinAndEnter() {
+        const val = document.getElementById('pin-unlock-input').value.trim();
+        if (val === appState.waiterPin) {
+          waiterUnlocked = true;
+          document.getElementById('pin-unlock-modal').classList.add('hidden');
+          appState.mode = 'waiter';
+          saveState();
+          renderAll();
+          clearPreview();
+          showToast('已通过安全验证，进入服务员总控台');
+        } else {
+          document.getElementById('pin-unlock-err').textContent = '密码错误，请重试（默认 8888）';
+          document.getElementById('pin-unlock-input').select();
+        }
+      }
+
+      function buildPayoutText() {
+        const st = appState.waiterSettlement;
+        if (!st) return '';
+        const lines = [
+          `【第 ${appState.waiterRound} 局轮盘派彩单】开奖：${st.winNum}号 (1粒=RM2)`,
+          `全桌总收：${st.totalAllBet}粒 (RM${st.totalAllBet * RM_PER_CREDIT})`,
+          `全桌总派：${st.totalAllWin}粒 (RM${st.totalAllWin * RM_PER_CREDIT})`,
+          '--- 客户明细 ---'
+        ];
+        st.payouts.forEach(p => {
+          const netRM = p.netCredits * RM_PER_CREDIT;
+          lines.push(`• ${p.playerName} | 押RM${p.betCredits * RM_PER_CREDIT} | 应发RM${p.winCredits * RM_PER_CREDIT} | 净${netRM >= 0 ? '+RM' + netRM : '-RM' + Math.abs(netRM)} | 余RM${p.balanceCredits * RM_PER_CREDIT}`);
+        });
+        return lines.join('\n');
+      }
+
+      window.__handleAndroidBack = () => {
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+        if (openModals.length > 0) {
+          const top = openModals[openModals.length - 1];
+          if (top.id === 'pin-unlock-modal' && document.body.dataset.appRole === 'waiter' && !waiterUnlocked) {
+            return 'exit';
+          }
+          if (top.id === 'qr-scanner-modal') closeQrScannerModal();
+          else top.classList.add('hidden');
+          return 'handled';
+        }
+        return 'exit';
+      };
+
+      /* =====================================================================
+         9. EVENT BINDINGS & INIT
+         ===================================================================== */
+      function bindEvents() {
+        // Role switch (Waiter protected by PIN)
+        const btnClient = document.getElementById('btn-mode-client');
+        const btnWaiter = document.getElementById('btn-mode-waiter');
+        if (btnClient) btnClient.addEventListener('click', () => { appState.mode = 'client'; saveState(); renderAll(); clearPreview(); });
+        if (btnWaiter) btnWaiter.addEventListener('click', requestEnterWaiterMode);
+
+        // PIN Unlock & Change
+        const btnPinUnlock = document.getElementById('btn-confirm-pin-unlock');
+        if (btnPinUnlock) btnPinUnlock.addEventListener('click', verifyPinAndEnter);
+        const inpPinUnlock = document.getElementById('pin-unlock-input');
+        if (inpPinUnlock) inpPinUnlock.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPinAndEnter(); });
+        const btnChangePin = document.getElementById('btn-change-pin');
+        if (btnChangePin) btnChangePin.addEventListener('click', () => {
+          document.getElementById('pin-new-input').value = '';
+          document.getElementById('pin-change-modal').classList.remove('hidden');
+        });
+        const btnSavePin = document.getElementById('btn-save-pin');
+        if (btnSavePin) btnSavePin.addEventListener('click', () => {
+          const next = document.getElementById('pin-new-input').value.trim();
+          if (next !== '' && !/^\d{4,6}$/.test(next)) {
+            showToast('请输入 4–6 位纯数字密码，或留空关闭密码锁');
+            return;
+          }
+          appState.waiterPin = next;
+          waiterUnlocked = true;
+          saveState();
+          document.getElementById('pin-change-modal').classList.add('hidden');
+          showToast(next ? '服务员总控密码已更新' : '已关闭总控密码锁（免密模式）');
+        });
+        const btnLockWaiter = document.getElementById('btn-lock-waiter');
+        if (btnLockWaiter) btnLockWaiter.addEventListener('click', () => {
+          waiterUnlocked = false;
+          if (document.body.dataset.appRole === 'waiter') {
+            if (!appState.waiterPin) {
+              showToast('当前未设密码，请先点“改密码”设置 4 位密码');
+              return;
+            }
+            requestEnterWaiterMode();
+            showToast('服务员总控已立即锁定');
+            return;
+          }
+          appState.mode = 'client';
+          saveState();
+          renderAll();
+          clearPreview();
+          showToast(appState.waiterPin ? '已锁定服务员总控并切回玩家端' : '已切回玩家端（当前未设密码，可点“改密码”开启锁）');
+        });
+
+        // CSV Export & JSON Backup / Restore
+        const btnCsv = document.getElementById('btn-export-csv');
+        if (btnCsv) btnCsv.addEventListener('click', () => {
+          const hist = appState.roundHistory || [];
+          if (hist.length === 0) return showToast('暂无已结算历史局次可导出');
+          const rows = [['局次', '时间', '开奖号码', '客户名', '本局押(粒)', '本局押(RM)', '应发派彩(粒)', '应发派彩(RM)', '客户净盈亏(RM)', '最新余额(RM)']];
+          hist.forEach(h => {
+            (h.payouts || []).forEach(p => {
+              rows.push([
+                h.round, h.time, h.winNum, p.playerName,
+                p.betCredits, p.betCredits * RM_PER_CREDIT,
+                p.winCredits, p.winCredits * RM_PER_CREDIT,
+                p.netCredits * RM_PER_CREDIT, p.balanceCredits * RM_PER_CREDIT
+              ]);
+            });
+          });
+          const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+          const stamp = new Date().toISOString().slice(0, 10);
+          if (!triggerDownload(`roulette_qr_ledger_${stamp}.csv`, csv, 'text/csv;charset=utf-8;')) {
+            showToast(`已导出 ${hist.length} 局 CSV 账单报表`);
+          }
+        });
+
+        const btnJson = document.getElementById('btn-export-json');
+        if (btnJson) btnJson.addEventListener('click', () => {
+          const stamp = new Date().toISOString().slice(0, 10);
+          const payload = JSON.stringify({ exportedAt: formatClockNow(), edition: 'qr', state: appState }, null, 2);
+          if (!triggerDownload(`roulette_qr_backup_${stamp}.json`, payload, 'application/json')) {
+            showToast('完整账本 JSON 备份已下载');
+          }
+        });
+
+        const btnImportJson = document.getElementById('btn-import-json');
+        if (btnImportJson) btnImportJson.addEventListener('click', () => {
+          document.getElementById('input-import-json').click();
+        });
+        const inpImportJson = document.getElementById('input-import-json');
+        if (inpImportJson) inpImportJson.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              const incoming = parsed.state || parsed;
+              if (!incoming || typeof incoming !== 'object' || !('waiterRound' in incoming)) {
+                return showToast('备份文件格式不匹配（非扫码合单版备份）');
+              }
+              appState = { ...appState, ...incoming, mode: 'waiter' };
+              waiterUnlocked = true;
+              saveState();
+              renderAll();
+              showToast('已成功从 JSON 备份恢复全部账本与历史！');
+            } catch (_) {
+              showToast('备份文件解析失败，请确认文件完整');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Theme switch
+        document.querySelectorAll('[data-theme-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.theme = btn.dataset.themeSet;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Peek toggle
+        document.getElementById('btn-peek-nums').addEventListener('click', () => {
+          appState.peekMode = !appState.peekMode;
+          saveState();
+          renderAll();
+        });
+
+        // Client name & topup
+        const clientNameInp = document.getElementById('client-name-input');
+        if (clientNameInp) clientNameInp.addEventListener('change', (e) => {
+          appState.clientName = e.target.value.trim() || '匿名玩家';
+          saveState();
+        });
+        const btnOpenTopup = document.getElementById('btn-open-topup');
+        if (btnOpenTopup) btnOpenTopup.addEventListener('click', () => {
+          document.getElementById('topup-credits-input').value = appState.clientCredits;
+          document.getElementById('client-topup-modal').classList.remove('hidden');
+        });
+        const btnConfirmTopup = document.getElementById('btn-confirm-topup');
+        if (btnConfirmTopup) btnConfirmTopup.addEventListener('click', () => {
+          const val = parseInt(document.getElementById('topup-credits-input').value, 10);
+          if (!isNaN(val) && val >= 0) {
+            appState.clientCredits = val;
+            saveState();
+            renderAll();
+            showToast(`额度已更新为 ${val} 粒 (RM${val * RM_PER_CREDIT})`);
+          }
+          document.getElementById('client-topup-modal').classList.add('hidden');
+        });
+
+        // Chip selector & arcade buttons
+        document.querySelectorAll('.selector-chip').forEach(btn => {
+          btn.addEventListener('click', () => selectChip(Number(btn.dataset.chip)));
+        });
+        const btnUndo = document.getElementById('btn-undo');
+        if (btnUndo) btnUndo.addEventListener('click', undoLastAction);
+        const btnClear = document.getElementById('btn-clear');
+        if (btnClear) btnClear.addEventListener('click', clearAllDrafts);
+        const btnGenSlip = document.getElementById('btn-generate-slip');
+        if (btnGenSlip) btnGenSlip.addEventListener('click', openPlayerSlipModal);
+
+        // Call bets on wheel arcs
+        document.querySelectorAll('.arc-btn').forEach(g => {
+          g.addEventListener('click', () => handleCallBet(g.dataset.call));
+        });
+
+        // Slip copy & share
+        const btnCopySlip = document.getElementById('btn-copy-slip');
+        if (btnCopySlip) btnCopySlip.addEventListener('click', () => {
+          copyTextSafe(document.getElementById('slip-short-code').value, '注单短代码已复制，可直接发给服务员！');
+        });
+        const btnShareSlip = document.getElementById('btn-share-slip');
+        if (btnShareSlip) btnShareSlip.addEventListener('click', () => {
+          const pName = document.getElementById('modal-slip-player').textContent || appState.clientName;
+          const totalTxt = document.getElementById('modal-slip-total').textContent || '';
+          const code = document.getElementById('slip-short-code').value;
+          shareTextSafe(`【轮盘注单】${pName} · ${totalTxt}\n${code}`, '注单内容已复制，可直接粘贴发给服务员！');
+        });
+
+        // Waiter top controls
+        const btnOpenScanner = document.getElementById('btn-open-scanner');
+        if (btnOpenScanner) btnOpenScanner.addEventListener('click', openQrScannerModal);
+        const btnCloseScanner = document.getElementById('btn-close-scanner');
+        if (btnCloseScanner) btnCloseScanner.addEventListener('click', closeQrScannerModal);
+        const btnScannerToPaste = document.getElementById('btn-scanner-to-paste');
+        if (btnScannerToPaste) btnScannerToPaste.addEventListener('click', () => {
+          closeQrScannerModal();
+          document.getElementById('paste-code-input').value = '';
+          document.getElementById('paste-slip-modal').classList.remove('hidden');
+        });
+        const btnOpenPaste = document.getElementById('btn-open-paste');
+        if (btnOpenPaste) btnOpenPaste.addEventListener('click', () => {
+          if (appState.waiterLocked) return showToast('当前已停盘锁定！请先解除停盘');
+          document.getElementById('paste-code-input').value = '';
+          document.getElementById('paste-slip-modal').classList.remove('hidden');
+        });
+        const btnReadClip = document.getElementById('btn-read-clipboard');
+        if (btnReadClip) btnReadClip.addEventListener('click', async () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.readClipboard === 'function') {
+            const nativeTxt = window.AndroidBridge.readClipboard() || '';
+            if (nativeTxt) {
+              document.getElementById('paste-code-input').value = nativeTxt;
+              showToast('已读取手机剪贴板内容');
+            } else {
+              showToast('剪贴板为空，请先复制玩家注单码');
+            }
+            return;
+          }
+          try {
+            const txt = await navigator.clipboard.readText();
+            document.getElementById('paste-code-input').value = txt;
+            showToast('已读取剪贴板内容');
+          } catch (_) {
+            showToast('请长按输入框手动粘贴');
+          }
+        });
+        const btnImportPaste = document.getElementById('btn-import-paste');
+        if (btnImportPaste) btnImportPaste.addEventListener('click', () => {
+          const decoded = decodeShortStringToSlip(document.getElementById('paste-code-input').value);
+          if (!decoded) return showToast('注单代码格式不正确，请重新复制');
+          document.getElementById('paste-slip-modal').classList.add('hidden');
+          ingestWaiterSlip(decoded);
+        });
+        const btnToggleLock = document.getElementById('btn-toggle-lock');
+        if (btnToggleLock) btnToggleLock.addEventListener('click', () => {
+          appState.waiterLocked = !appState.waiterLocked;
+          showToast(appState.waiterLocked ? '已停盘锁定！请照合并绿桌按机台' : '已解除停盘，可继续收单');
+          saveState();
+          renderAll();
+        });
+        const btnLoadDemo = document.getElementById('btn-load-demo');
+        if (btnLoadDemo) btnLoadDemo.addEventListener('click', loadDemoMultiSlips);
+
+        const btnNextRound = document.getElementById('btn-next-round');
+        if (btnNextRound) btnNextRound.addEventListener('click', () => {
+          appState.waiterRound += 1;
+          appState.waiterLocked = false;
+          appState.waiterSlips = [];
+          appState.waiterSettlement = null;
+          document.getElementById('waiter-insp-title').textContent = '合并绿桌说明';
+          document.getElementById('waiter-insp-body').innerHTML = '• 筹码数字 = 全客总粒数<br>• 零边/五边/肚子边已拆解到对应分注与角注<br>• <strong>点击桌上任意筹码</strong>可查看明细由哪几位客人合压';
+          showToast(`第 ${appState.waiterRound} 局已开启，绿桌已清空！`);
+          saveState();
+          renderAll();
+        });
+
+        const btnCopyPayout = document.getElementById('btn-copy-payout');
+        if (btnCopyPayout) btnCopyPayout.addEventListener('click', () => {
+          const txt = buildPayoutText();
+          if (txt) copyTextSafe(txt, '本局派彩总单已复制，可直接发群！');
+        });
+        const btnSharePayout = document.getElementById('btn-share-payout');
+        if (btnSharePayout) btnSharePayout.addEventListener('click', () => {
+          const txt = buildPayoutText();
+          if (txt) shareTextSafe(txt, '本局派彩总单已复制，可直接发群！');
+        });
+
+        // Payout Info Modal
+        const openInfo = () => document.getElementById('info-modal').classList.remove('hidden');
+        document.getElementById('btn-open-info').addEventListener('click', openInfo);
+        document.getElementById('payout-card-trigger').addEventListener('click', openInfo);
+
+        // Generic modal closers
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.close === 'pin-unlock-modal' && document.body.dataset.appRole === 'waiter' && !waiterUnlocked) {
+              return showToast('请输入服务员密码后进入总控台');
+            }
+            document.getElementById(btn.dataset.close).classList.add('hidden');
+          });
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bd => {
+          bd.addEventListener('click', (e) => {
+            if (e.target === bd) {
+              if (bd.id === 'pin-unlock-modal' && document.body.dataset.appRole === 'waiter' && !waiterUnlocked) return;
+              if (bd.id === 'qr-scanner-modal') closeQrScannerModal();
+              else bd.classList.add('hidden');
+            }
+          });
+        });
+      }
+
+      buildTableGrid();
+      buildWheelSVG();
+      selectChip(appState.selectedChip || 1);
+      bindEvents();
+      if (document.body.dataset.appRole === 'player') {
+        appState.mode = 'client';
+      } else if (document.body.dataset.appRole === 'waiter') {
+        appState.mode = 'waiter';
+      }
+      renderAll();
+      clearPreview();
+      if (document.body.dataset.appRole === 'waiter' && appState.waiterPin && !waiterUnlocked) {
+        requestEnterWaiterMode();
+      }
+    })();
+  </script>
+</body>
+</html>
