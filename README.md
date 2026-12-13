@@ -4,12 +4,14 @@
 
 ## 安卓 APK 正式版下载（推荐）
 
-前往 [GitHub Releases 最新版本](https://github.com/Nnick5/club-roulette-settlement/releases/latest) 或点击下方直链下载安装（两款 App 包名独立，支持装在同一台手机上测试）：
+打开手机下载中心：<https://nnick5.github.io/club-roulette-settlement/download.html> ，或点击下方直链直接下载安装（两款 App 包名独立，支持装在同一台手机上测试）：
 
-| 应用版本 | 包名 / 桌面图标名 | 体积 | 权限要求 | 直接下载 |
+| 应用版本 | 包名 / 桌面图标名 | 体积 | 权限要求 | 1 键直链下载 |
 | :--- | :--- | :--- | :--- | :--- |
-| **📱 客人下注端 APK** | `com.clubroulette.player` · **轮盘下注** | ~238 KB | **零权限**（无需相机/存储/定位） | [下载 ClubRoulette-Player-v1.0.apk](https://github.com/Nnick5/club-roulette-settlement/releases/latest/download/ClubRoulette-Player-v1.0.apk) |
-| **🎛️ 服务员总控端 APK** | `com.clubroulette.waiter` · **轮盘总控** | ~310 KB | 仅相机扫码权限（离线 `jsQR` 解码） | [下载 ClubRoulette-Waiter-v1.0.apk](https://github.com/Nnick5/club-roulette-settlement/releases/latest/download/ClubRoulette-Waiter-v1.0.apk) |
+| **📱 客人下注端 APK** | `com.clubroulette.player` · **轮盘下注** | ~238 KB | **零权限**（无需相机/存储/定位） | [下载 ClubRoulette-Player-v1.0.apk](https://nnick5.github.io/club-roulette-settlement/downloads/ClubRoulette-Player-v1.0.apk) |
+| **🎛️ 服务员总控端 APK** | `com.clubroulette.waiter` · **轮盘总控** | ~310 KB | 仅相机扫码权限（离线 `jsQR` 解码） | [下载 ClubRoulette-Waiter-v1.0.apk](https://nnick5.github.io/club-roulette-settlement/downloads/ClubRoulette-Waiter-v1.0.apk) |
+
+> 备用 GitHub 仓库直链：[客人端 APK](https://github.com/Nnick5/club-roulette-settlement/raw/main/downloads/ClubRoulette-Player-v1.0.apk) · [服务员总控 APK](https://github.com/Nnick5/club-roulette-settlement/raw/main/downloads/ClubRoulette-Waiter-v1.0.apk)
 
 ### 双 APK 职责与操作说明
 - **客人端（轮盘下注）**：界面彻底移除全部服务员后台功能，客人仅可点码下注、撤销/清空、生成**纯离线二维码**与 `R1|...` 注单短代码，并支持一键**复制代码**或调起系统分享面板**直接转发给服务员（微信 / WhatsApp）**。
@@ -21,6 +23,7 @@
 
 | 版本 | 在线网址 | 适用场景 |
 | :--- | :--- | :--- |
+| **安卓 APK 下载中心** | <https://nnick5.github.io/club-roulette-settlement/download.html> | 手机一键下载客人端 / 服务员端 APK |
 | **多手机双模式主入口** | <https://nnick5.github.io/club-roulette-settlement/> | 网页端自由切换玩家端与服务员总控 |
 | **客人专用网页版** | <https://nnick5.github.io/club-roulette-settlement/player.html> | 发给 iPhone / 免安装客人直接点码出二维码 |
 | **服务员总控网页版** | <https://nnick5.github.io/club-roulette-settlement/waiter.html> | 服务员浏览器直连扫码合单与派彩算账 |
